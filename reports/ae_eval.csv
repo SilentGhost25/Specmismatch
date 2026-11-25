@@ -1,0 +1,10 @@
+strength,method,n,psnr,ssim
+0.5,degraded_input,866,20.69,0.629
+0.5,ae,866,21.6,0.82
+0.5,dae,866,24.69,0.963
+0.5,vae,866,17.63,0.799
+1.0,degraded_input,866,17.43,0.44
+1.0,ae,866,18.56,0.646
+1.0,dae,866,24.14,0.956
+1.0,vae,866,16.18,0.728
+-,vae_anomaly_auroc(text vs lines/tables),1086,,0.727

@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-11-24T17:06:32Z",
+  "seed_base": 9999,
+  "n_ood_templates": 25,
+  "blind_challenge_cases": [
+    {
+      "case_id": "case_01_subtle_50mm_delta",
+      "description": "Framing plan shows B12 depth 600mm, schedule specifies 550mm (-50mm delta).",
+      "expected_findings": [
+        {
+          "type": "dimension_conflict",
+          "subject": "B12:depth",
+          "plan_value_mm": 600.0,
+          "schedule_value_mm": 550.0,
+          "delta_mm": -50.0
+        }
+      ],
+      "tolerance_mm": 0.5
+    },
+    {
+      "case_id": "case_02_unit_invariance_control",
+      "description": "Negative Control: Plan expresses 0.45m, schedule expresses 450mm. Physical values match.",
+      "expected_findings": [],
+      "expected_clean": true
+    },
+    {
+      "case_id": "case_03_ghost_addendum_cloud",
+      "description": "Rev B drawing changed depth from 450mm to 550mm without revision clouding.",
+      "expected_findings": [
+        {
+          "type": "unclouded_revision_change",
+          "subject": "B05:depth",
+          "old_depth_mm": 450.0,
+          "new_depth_mm": 550.0,
+          "clouded": false
+        }
+      ]
+    },
+    {
+      "case_id": "case_04_omitted_schedule_mark",
+      "description": "Plan marks structural beam B-108, but schedule omits the mark entirely.",
+      "expected_findings": [
+        {
+          "type": "unresolved_reference",
+          "subject": "B-108:presence",
+          "detail": "Mark drawn on framing plan S-101 but absent from S-501 schedule table."
+        }
+      ]
+    },
+    {
+      "case_id": "case_05_permitshield_egress",
+      "description": "Corridor width drawn at 40 inches (1,016mm) where IBC 1020 mandates 44 inches (1,117.6mm).",
+      "expected_findings": [
+        {
+          "type": "ibc_egress_violation",
+          "section": "IBC 1020.2",
+          "measured_mm": 1016.0,
+          "required_mm": 1117.6,
+          "status": "NON_COMPLIANT"
+        }
+      ]
+    },
+    {
+      "case_id": "case_06_prebid_boq_dollar_gap",
+      "description": "Contractor BOQ allowance omitted 150m of W16x36 girder framing, causing $45,200 exposure.",
+      "expected_findings": [
+        {
+          "type": "boq_scope_gap",
+          "item": "W16x36 Girder Steel",
+          "cad_takeoff_meters": 450.0,
+          "boq_allowance_meters": 300.0,
+          "delta_meters": 150.0,
+          "unit_cost_usd": 301.33,
+          "financial_exposure_usd": 45200.0
+        }
+      ]
+    }
+  ],
+  "quarantine_guarantee": "Zero training overlap. Verified by assert_no_leakage."
+}

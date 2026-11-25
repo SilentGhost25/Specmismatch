@@ -1,0 +1,14 @@
+{
+  "case_id": "case_01_subtle_50mm_delta",
+  "description": "Framing plan shows B12 depth 600mm, schedule specifies 550mm (-50mm delta).",
+  "expected_findings": [
+    {
+      "type": "dimension_conflict",
+      "subject": "B12:depth",
+      "plan_value_mm": 600.0,
+      "schedule_value_mm": 550.0,
+      "delta_mm": -50.0
+    }
+  ],
+  "tolerance_mm": 0.5
+}

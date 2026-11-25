@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specmismatch"
+version = "0.1.0"
+description = "SpecMismatch AI: cross-document engineering consistency analysis (foundation)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "networkx>=3.2",
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+    "ezdxf>=1.4.5",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "duckdb>=1.0.0",
+    "python-multipart>=0.0.9",
+    "pymupdf>=1.24.0",
+    "shapely>=2.0.0",
+    "svglib>=1.5.1",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+# Install torch/torchvision separately with the CUDA wheel (see README).
+vision = ["opencv-python>=4.9", "pillow>=10", "pypdfium2>=4", "pdfplumber>=0.11", "reportlab>=4.0", "scikit-image>=0.22", "pytesseract>=0.3.10", "rapidocr>=3.0", "onnxruntime>=1.18", "augraphy>=8.2"]
+ml = ["pandas>=2.1"]  # install torch/torchvision separately (CUDA wheel from pytorch.org)
+mcp = ["mcp>=2.0,<3"]
+ui = ["streamlit>=1.35", "pandas>=2.1"]
+dev = ["pytest>=8", "ruff>=0.5", "psutil>=5.9"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100

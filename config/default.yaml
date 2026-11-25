@@ -1,0 +1,12 @@
+seed: 0
+templates: 150
+holdout_family: ledger
+split_ratios: [0.70, 0.15, 0.15]
+crop_size: 128
+gan_patch_size: 64
+batch_size: {cnn: 64, ae: 64, gan: 32, docdiff: 1}   # 4 GB VRAM: raise only after benchmarking
+rules: {tol_mm: 0.5, low_confidence: 0.6}
+ocr: {engine: tesseract, whitelist_digits: "0123456789xX.,-", min_confidence: 0.6}
+degradations: [blur, gaussian_noise, low_contrast, uneven_brightness, skew, jpeg]
+severities: [1, 2, 3]
+paths: {data: data, models: models, reports: reports}

@@ -1,0 +1,13 @@
+{
+  "case_id": "case_05_permitshield_egress",
+  "description": "Corridor width drawn at 40 inches (1,016mm) where IBC 1020 mandates 44 inches (1,117.6mm).",
+  "expected_findings": [
+    {
+      "type": "ibc_egress_violation",
+      "section": "IBC 1020.2",
+      "measured_mm": 1016.0,
+      "required_mm": 1117.6,
+      "status": "NON_COMPLIANT"
+    }
+  ]
+}

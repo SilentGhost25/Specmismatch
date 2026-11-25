@@ -1,0 +1,18 @@
+{
+  "host": "Prince",
+  "os": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "cpu_threads": 16,
+  "ram_gb": 31.7,
+  "disk_free_gb": 445.1,
+  "tesseract_on_path": "C:\\Program Files\\Tesseract-OCR\\tesseract.EXE",
+  "torch": {
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "cpu_matmul_2048x20_s": 0.577,
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "vram_gb": 4.0,
+    "gpu_matmul_2048x20_s": 0.088
+  },
+  "opencv": "5.1.0"
+}

@@ -1,0 +1,20 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+augraphy_cache/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+
+# Secrets & local runtime state (NEVER commit)
+.env
+.env.*
+data/.provider_vault.json
+data/runs/
+*.log

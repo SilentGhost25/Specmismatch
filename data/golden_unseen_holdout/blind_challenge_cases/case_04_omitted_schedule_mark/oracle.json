@@ -1,0 +1,11 @@
+{
+  "case_id": "case_04_omitted_schedule_mark",
+  "description": "Plan marks structural beam B-108, but schedule omits the mark entirely.",
+  "expected_findings": [
+    {
+      "type": "unresolved_reference",
+      "subject": "B-108:presence",
+      "detail": "Mark drawn on framing plan S-101 but absent from S-501 schedule table."
+    }
+  ]
+}

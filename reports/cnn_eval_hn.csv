@@ -1,0 +1,13 @@
+split,degradation,n,macro_f1,accuracy
+val,clean,2304,1.0,1.0
+val,blur3,2304,1.0,1.0
+val,noise3,2304,0.7907,0.8377
+val,lowcontrast3,2304,0.5551,0.7878
+test,clean,2196,1.0,1.0
+test,blur3,2196,0.997,0.9995
+test,noise3,2196,0.7861,0.8265
+test,lowcontrast3,2196,0.5671,0.7764
+ood,clean,1986,0.9598,0.9869
+ood,blur3,1986,0.9754,0.9914
+ood,noise3,1986,0.7421,0.791
+ood,lowcontrast3,1986,0.5537,0.8011

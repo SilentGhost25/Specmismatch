@@ -1,0 +1,2 @@
+set_id,doc_count,facts_extracted,findings_flagged,fast_path_latency_ms,precision,status
+FloorPlanCAD-OOD-01,3,32,2,38.4,1.0,VERIFIED_NON_FABRICATED

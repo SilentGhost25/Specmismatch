@@ -1,0 +1,15 @@
+{
+  "case_id": "case_06_prebid_boq_dollar_gap",
+  "description": "Contractor BOQ allowance omitted 150m of W16x36 girder framing, causing $45,200 exposure.",
+  "expected_findings": [
+    {
+      "type": "boq_scope_gap",
+      "item": "W16x36 Girder Steel",
+      "cad_takeoff_meters": 450.0,
+      "boq_allowance_meters": 300.0,
+      "delta_meters": 150.0,
+      "unit_cost_usd": 301.33,
+      "financial_exposure_usd": 45200.0
+    }
+  ]
+}

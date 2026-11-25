@@ -1,0 +1,62 @@
+[
+  {
+    "suite_id": "MegaBay-A1-Structural",
+    "title": "MegaBay A1 Multi-Bay Framing + Leader Lines + 90\u00b0/45\u00b0 Members",
+    "sheet_size": "ISO A1 (2384\u00d71684 pt)",
+    "challenge": "Rotated 90\u00b0/45\u00b0 callouts, polyline leaders, core opening, 1'-8\"==508mm, & hidden girder depth delta",
+    "expected_conflicts": [
+      "B08:depth",
+      "B19:depth",
+      "B24"
+    ]
+  },
+  {
+    "suite_id": "Hybrid-DXF-PDF-Twin",
+    "title": "Hybrid CAD DXF vs Plotted PDF Synchronization Twin",
+    "sheet_size": "ISO A1 (2384\u00d71684 pt)",
+    "challenge": "Master .dxf updated B14 to 700mm, but tender .pdf plot was left stale at 550mm (Plot Drift)",
+    "expected_conflicts": [
+      "B14:depth",
+      "PLOT_DESYNC:B14"
+    ]
+  },
+  {
+    "suite_id": "PermitArch-Egress-Loop",
+    "title": "PermitArch Closed-Loop Corridor & Door Swing Egress Plan",
+    "sheet_size": "ARCH D (2592\u00d71728 pt)",
+    "challenge": "Shapely vector corridor necks to 1040mm (<44\" IBC 1020.2) + 760mm door (<32\" IBC 1010.1.1)",
+    "expected_conflicts": [
+      "CORR-NORTH:width",
+      "D-104:width"
+    ]
+  },
+  {
+    "suite_id": "MultiPage-Detail-Set",
+    "title": "4-Page Multi-Scale Cross-Referenced Structural Set",
+    "sheet_size": "ARCH D (4 Pages)",
+    "challenge": "Page 1 (1:100) Plan vs Page 2 (1:20) Enlarged Joint Section mismatch on B05 (600mm vs 650mm)",
+    "expected_conflicts": [
+      "B05:depth"
+    ]
+  },
+  {
+    "suite_id": "Adversarial-Vector-Bench",
+    "title": "Adversarial Vector Torture (Hatching, 270\u00b0, ft-in, AISC, Missing Unit)",
+    "sheet_size": "ISO A1 (2384\u00d71684 pt)",
+    "challenge": "Hatching over text, 270\u00b0 tags, 1'-8\"==508mm equivalence, W16x36 AISC & UNIT_AMBIGUITY on B09",
+    "expected_conflicts": [
+      "B09:depth"
+    ]
+  },
+  {
+    "suite_id": "ArchLayout-D1-Apartment",
+    "title": "Architectural Floorplan (Dual-Unit mm[in], Door Arcs, LEGENDS & Area Rollup)",
+    "sheet_size": "ARCH D (2592\u00d71728 pt)",
+    "challenge": "Dual-unit 4330 [170 1/2\"] vs 4390 [170 1/2\"], LEGENDS Sill+Win+Drop > Ceiling, Chain Closure & Room Area",
+    "expected_conflicts": [
+      "LEGEND_ENVELOPE:CEILING",
+      "CHAIN_CLOSURE:NORTH-WALL",
+      "ROOM_AREA:MASTER BEDROOM"
+    ]
+  }
+]

@@ -1,0 +1,3 @@
+line_item,description,cad_length_m,boq_length_m,unit_rate_usd
+1,W14x90 Column,220.0,220.0,450.0
+2,W16x36 Girder,450.0,300.0,301.33

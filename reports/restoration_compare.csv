@@ -1,0 +1,17 @@
+condition,method,n,correct_before,correct_after,fixed,broken,broken_rate,mean_cer,sec_per_crop
+blur_s3,none,60,60,60,0,0,0.0,0.026,0.0
+blur_s3,opencv_denoise_unsharp,60,60,46,0,14,0.233,0.136,0.002
+blur_s3,dae,60,60,46,0,14,0.233,0.123,0.003
+blur_s3,vae,60,60,0,0,60,1.0,1.0,0.003
+blur_s4,none,60,53,53,0,0,0.0,0.066,0.0
+blur_s4,opencv_denoise_unsharp,60,53,11,0,42,0.7,0.532,0.002
+blur_s4,dae,60,53,2,0,51,0.85,0.764,0.002
+blur_s4,vae,60,53,0,0,53,0.883,1.0,0.003
+noise_sd50,none,60,60,60,0,0,0.0,0.029,0.0
+noise_sd50,opencv_denoise_unsharp,60,60,60,0,0,0.0,0.024,0.002
+noise_sd50,dae,60,60,60,0,0,0.0,0.021,0.003
+noise_sd50,vae,60,60,60,0,0,0.0,0.024,0.003
+blur2+noise25,none,60,51,51,0,0,0.0,0.075,0.0
+blur2+noise25,opencv_denoise_unsharp,60,51,51,3,3,0.05,0.086,0.002
+blur2+noise25,dae,60,51,60,9,0,0.0,0.007,0.002
+blur2+noise25,vae,60,51,27,1,25,0.417,0.285,0.004

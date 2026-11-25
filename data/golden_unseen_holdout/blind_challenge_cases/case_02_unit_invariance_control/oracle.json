@@ -1,0 +1,6 @@
+{
+  "case_id": "case_02_unit_invariance_control",
+  "description": "Negative Control: Plan expresses 0.45m, schedule expresses 450mm. Physical values match.",
+  "expected_findings": [],
+  "expected_clean": true
+}

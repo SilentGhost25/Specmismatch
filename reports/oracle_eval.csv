@@ -1,0 +1,5 @@
+config,split,templates,precision,recall,f1_mean,f1_ci_lo,f1_ci_hi,false_alarm_rate_on_no_mismatch_docs
+A_exact,test,18,0.025,0.815,0.076,0.052,0.102,0.694
+A_exact,ood,30,0.03,0.778,0.077,0.059,0.097,0.683
+F_matched,test,18,1.0,1.0,1.0,1.0,1.0,0.0
+F_matched,ood,30,1.0,1.0,1.0,1.0,1.0,0.0

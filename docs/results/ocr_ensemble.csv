@@ -1,0 +1,10 @@
+condition,n,agree_correct,agree_WRONG_silent,disagree_flagged,flag_tess_right,flag_rapid_right,flag_both_wrong
+clean@150,80,80,0,0,0,0,0
+clean@200,80,80,0,0,0,0,0
+clean@300,80,80,0,0,0,0,0
+blur3@200,80,38,0,42,0,42,0
+gaussian_noise3@200,80,80,0,0,0,0,0
+low_contrast3@200,80,80,0,0,0,0,0
+uneven_brightness3@200,80,80,0,0,0,0,0
+jpeg3@200,80,80,0,0,0,0,0
+skew3@200,80,79,0,1,0,1,0

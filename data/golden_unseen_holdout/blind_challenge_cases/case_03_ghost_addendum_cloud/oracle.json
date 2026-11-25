@@ -1,0 +1,13 @@
+{
+  "case_id": "case_03_ghost_addendum_cloud",
+  "description": "Rev B drawing changed depth from 450mm to 550mm without revision clouding.",
+  "expected_findings": [
+    {
+      "type": "unclouded_revision_change",
+      "subject": "B05:depth",
+      "old_depth_mm": 450.0,
+      "new_depth_mm": 550.0,
+      "clouded": false
+    }
+  ]
+}

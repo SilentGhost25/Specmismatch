@@ -1,0 +1,19 @@
+﻿<#
+.SYNOPSIS
+    SpecMismatch / ConstructGraph Pro — Dynamic Port Windows Runner (PowerShell)
+.DESCRIPTION
+    Dynamically allocates free ports for both FastAPI backend and Vite frontend,
+    starts both services, streams telemetry, and terminates cleanly on Ctrl+C.
+#>
+
+$ErrorActionPreference = "Stop"
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+
+# Resolve Python interpreter
+$PythonBin = "python"
+if (Test-Path "$ScriptDir\.venv\Scripts\python.exe") {
+    $PythonBin = "$ScriptDir\.venv\Scripts\python.exe"
+}
+
+# Run the unified dual runner
+& $PythonBin "$ScriptDir\run.py" $args

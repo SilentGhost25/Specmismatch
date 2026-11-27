@@ -3,7 +3,16 @@ import { apiClient } from '../services/apiClient';
 import { useProjectStore } from './useProjectStore';
 import { useAuditStore } from './useAuditStore';
 
-export type WorkspaceViewMode = 'blueprint' | 'graph' | 'takeoff' | 'forensics' | 'sql';
+export type WorkspaceViewMode =
+  | 'blueprint'
+  | 'building3d'
+  | 'projects'
+  | 'findings'
+  | 'docs'
+  | 'graph'
+  | 'takeoff'
+  | 'forensics'
+  | 'sql';
 export type SplitCompareMode = 'none' | 'cross_sheet' | 'before_after';
 export type OpticalDiffMode = 'none' | 'difference' | 'blink';
 
@@ -33,6 +42,13 @@ interface SimulationState {
   ibcOccupancyGt50: boolean;
   isSimulating: boolean;
 
+  sidebarOpen: boolean;
+  inspectorOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+  setInspectorOpen: (open: boolean) => void;
+  toggleSidebar: () => void;
+  toggleInspector: () => void;
+
   setViewMode: (mode: WorkspaceViewMode) => void;
   setSplitMode: (mode: SplitCompareMode) => void;
   setOpticalDiffMode: (mode: OpticalDiffMode) => void;
@@ -43,11 +59,13 @@ interface SimulationState {
 }
 
 export const useSimulationStore = create<SimulationState>((set, get) => ({
-  viewMode: 'blueprint',
+  viewMode: 'building3d',
   splitMode: 'none',
   opticalDiffMode: 'none',
   blinkSpeedMs: 500,
   preprocessMethod: 'none',
+  sidebarOpen: true,
+  inspectorOpen: true,
   layers: {
     mismatches: true,
     verified: true,
@@ -64,6 +82,11 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   epdMix: 'opc_c30',
   ibcOccupancyGt50: true,
   isSimulating: false,
+
+  setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
+  setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
+  toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+  toggleInspector: () => set((state) => ({ inspectorOpen: !state.inspectorOpen })),
 
   setViewMode: (viewMode) => set({ viewMode }),
   setSplitMode: (splitMode) => set({ splitMode }),

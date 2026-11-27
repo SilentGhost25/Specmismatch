@@ -12,6 +12,8 @@ class DocType(str, Enum):
     DRAWING = "drawing"
     SCHEDULE = "schedule"
     REVISION_REGISTER = "revision_register"
+    SPECIFICATION = "specification"   # Technical specification document
+    BOQ = "boq"                       # Bill of Quantities
 
 
 class Prop(str, Enum):
@@ -70,6 +72,11 @@ class FindingType(str, Enum):
     IBC_EGRESS_VIOLATION = "ibc_egress_violation"  # PermitShield code non-compliance
     BOQ_SCOPE_GAP = "boq_scope_gap"  # Pre-bid takeoff vs BOQ financial gap
     UNCLOUDED_REVISION_CHANGE = "unclouded_revision_change"  # Ghost unclouded addendum modification
+    # Phase 3 — extended comparison rules
+    MATERIAL_CONFLICT = "material_conflict"       # material grade differs across documents
+    QUANTITY_DISCREPANCY = "quantity_discrepancy" # component count in drawing vs BOQ
+    SPECIFICATION_GAP = "specification_gap"       # required spec clause missing from drawing
+    COMPLETENESS_MISSING = "completeness_missing" # required document type absent from set
 
 
 class Finding(BaseModel):
@@ -82,6 +89,11 @@ class Finding(BaseModel):
     low_confidence: bool = False
     # The system never approves or certifies anything; every finding is for a human.
     status: Literal["needs_human_review"] = "needs_human_review"
+    # Review workflow fields (populated by core/review.py enrichment, not by rules)
+    review_state: str = "needs_human_review"
+    reviewed_by: str | None = None
+    reviewed_at: float | None = None
+    resolution_note: str = ""
 
 
 # ---- synthetic benchmark contracts ---------------------------------------------------------

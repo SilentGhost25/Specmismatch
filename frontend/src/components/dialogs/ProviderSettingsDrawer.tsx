@@ -116,29 +116,31 @@ export const ProviderSettingsDrawer: React.FC<ProviderSettingsDrawerProps> = ({ 
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="bg-[#0D1322] border border-slate-700 rounded-lg max-w-lg w-full p-6 shadow-2xl relative select-text font-mono">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150">
+      <div className="liquid-glass-elevated rounded-2xl max-w-lg w-full p-6 shadow-2xl relative select-text font-mono animate-in zoom-in-95 duration-150">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded hover:bg-slate-800"
+          className="absolute top-4 right-4 text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/[0.08] transition-all"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 rounded bg-cyan-950/60 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-bold">
+        <div className="flex items-center space-x-3.5 mb-4">
+          <div className="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-bold shadow-[0_0_15px_rgba(0,210,238,0.25)]">
             <Cpu className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white">AI Acceleration & Persistent Key Vault</h2>
+            <h2 className="text-base font-bold text-white tracking-tight">AI Acceleration & Persistent Key Vault</h2>
             <p className="text-xs text-slate-400">Keys persist locally in backend vault until changed</p>
           </div>
         </div>
 
         {/* Air-Gapped Toggle */}
         <div
-          className={`border rounded p-3 mb-4 transition-all ${
-            airGapped ? 'bg-emerald-950/20 border-emerald-800/60' : 'bg-cyan-950/20 border-cyan-800/60'
+          className={`border rounded-xl p-3.5 mb-4 transition-all ${
+            airGapped
+              ? 'bg-emerald-500/15 border-emerald-500/40 shadow-[0_2px_12px_rgba(16,185,129,0.15)]'
+              : 'bg-cyan-500/15 border-cyan-500/40 shadow-[0_2px_12px_rgba(0,210,238,0.15)]'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -153,7 +155,7 @@ export const ProviderSettingsDrawer: React.FC<ProviderSettingsDrawerProps> = ({ 
               className="w-4 h-4 accent-cyan-500 rounded cursor-pointer"
             />
           </div>
-          <p className="text-[11px] text-slate-400 mt-1 font-sans">
+          <p className="text-[11px] text-slate-300 mt-1.5 font-sans leading-relaxed">
             {airGapped
               ? 'Active: Zero external network traffic. Local deterministic engine & ONNX inference only.'
               : 'Online: Cloud LLM acceleration enabled using your persisted API key.'}
@@ -285,7 +287,7 @@ export const ProviderSettingsDrawer: React.FC<ProviderSettingsDrawerProps> = ({ 
         <button
           onClick={handleSave}
           disabled={saving}
-          className="w-full bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-xs py-2 rounded font-bold transition-colors shadow-lg shadow-cyan-950/50"
+          className="w-full glass-btn-primary disabled:opacity-50 text-white text-xs py-2.5 rounded-xl font-bold transition-all shadow-lg"
         >
           {saving ? 'Saving to Vault...' : 'Save & Persist to Vault'}
         </button>

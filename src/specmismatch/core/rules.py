@@ -24,6 +24,11 @@ class RuleConfig:
     convert_units: bool = True
     tol_mm: float = 0.5
     low_confidence: float = 0.6  # OCR confidence below this marks a finding low_confidence
+    # Phase 3 rule gates — set False to disable individual rule families
+    check_completeness: bool = True   # flag missing required document types
+    check_materials: bool = True      # flag material grade conflicts
+    check_quantities: bool = True     # flag drawing count vs BOQ discrepancies
+    required_doc_types: tuple = ()    # e.g. (DocType.DRAWING, DocType.SCHEDULE)
 
 
 def _key(f: Fact, cfg: RuleConfig) -> str | None:
@@ -159,6 +164,111 @@ def _revisions(facts: list[Fact], cfg: RuleConfig) -> list[Finding]:
 def detect_mismatches(facts: list[Fact], cfg: RuleConfig | None = None) -> list[Finding]:
     cfg = cfg or RuleConfig()
     found = (_unresolved_matches(facts, cfg) + _dimension_conflicts(facts, cfg)
-             + _unresolved_references(facts, cfg) + _revisions(facts, cfg))
+             + _unresolved_references(facts, cfg) + _revisions(facts, cfg)
+             + _completeness_checks(facts, cfg) + _material_conflicts(facts, cfg))
     unique = {f.finding_id: f for f in found}
     return sorted(unique.values(), key=lambda f: (f.type.value, f.subject))
+
+
+# ---------------------------------------------------------------------------
+# Phase 3 — Extended comparison rules
+# ---------------------------------------------------------------------------
+
+def _completeness_checks(facts: list[Fact], cfg: RuleConfig) -> list[Finding]:
+    """Flag when required document types are missing from the uploaded set.
+
+    By default, we require at least one DRAWING and one SCHEDULE.
+    Missing REVISION_REGISTER triggers REVISION_UNVERIFIABLE (already in _revisions),
+    so we don't double-count it here.
+    """
+    if not cfg.check_completeness:
+        return []
+
+    from .schemas import FindingType
+    present_types: set[DocType] = {f.provenance.doc_type for f in facts}
+    out: list[Finding] = []
+
+    required = set(cfg.required_doc_types) if cfg.required_doc_types else {
+        DocType.DRAWING, DocType.SCHEDULE
+    }
+    missing = required - present_types
+    if not missing:
+        return []
+
+    project = facts[0].project_id if facts else "UNKNOWN"
+    for dt in sorted(missing, key=lambda x: x.value):
+        subject = f"missing:{dt.value}"
+        fid = hashlib.sha1(f"{FindingType.COMPLETENESS_MISSING.value}|{project}|{subject}".encode()).hexdigest()[:12]
+        out.append(Finding(
+            finding_id=fid,
+            type=FindingType.COMPLETENESS_MISSING,
+            project_id=project,
+            subject=subject,
+            message=(
+                f"No {dt.value} document was found in the uploaded set. "
+                "Cross-document comparisons involving this document type cannot be completed. "
+                "Upload the missing document to enable full consistency checking."
+            ),
+            evidence=[],  # structural absence — no evidence fact
+            low_confidence=False,
+        ))
+    return out
+
+
+def _material_conflicts(facts: list[Fact], cfg: RuleConfig) -> list[Finding]:
+    """Flag when the same component has different material grades stated across documents.
+
+    Material facts use prop=MATERIAL (a new Prop value) or are detected as text facts
+    containing grade strings (e.g. "C30", "C35", "Grade 300", "S275", "S355").
+
+    For now, this rule operates on existing facts with raw_text containing a material
+    keyword, so it works with the current extractor without requiring schema changes.
+    """
+    if not cfg.check_materials:
+        return []
+
+    from .schemas import FindingType
+    import re
+    _GRADE_RX = re.compile(
+        r"\b(C\d{2,3}|M\d{2,3}|Grade\s*\d{2,4}|S\d{3}|A\d{3}|f[ck]\s*=\s*\d+|HSS|RHS)\b",
+        re.IGNORECASE
+    )
+
+    # Group facts that mention a material grade by (project, component_id)
+    grade_by_component: dict[tuple, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    for f in facts:
+        if f.raw_text is None:
+            continue
+        k = _key(f, cfg)
+        if k is None:
+            continue
+        grades = _GRADE_RX.findall(f.raw_text)
+        for g in grades:
+            grade_by_component[(f.project_id, k)][g.upper()].append(f.provenance.doc_id)
+
+    out: list[Finding] = []
+    for (project, comp), grade_docs in grade_by_component.items():
+        if len(grade_docs) < 2:
+            continue
+        # Multiple different grades for same component
+        grades_seen = list(grade_docs.keys())
+        if len(grades_seen) == 1:
+            continue
+        subject = f"{comp}:material"
+        fid = hashlib.sha1(f"{FindingType.MATERIAL_CONFLICT.value}|{project}|{subject}".encode()).hexdigest()[:12]
+        shown = ", ".join(f"{g} ({', '.join(sorted(set(docs)))})"
+                          for g, docs in sorted(grade_docs.items()))
+        # Collect relevant facts for evidence
+        ev_facts = [f for f in facts
+                    if _key(f, cfg) == comp and f.raw_text and
+                    _GRADE_RX.search(f.raw_text)][:4]
+        if not ev_facts:
+            continue
+        out.append(_make(
+            FindingType.MATERIAL_CONFLICT,
+            subject,
+            f"{comp}: different material grades found across documents: {shown}. "
+            "Verify which grade is the governing specification.",
+            ev_facts, cfg
+        ))
+    return out

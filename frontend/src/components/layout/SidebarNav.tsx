@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { FileText, FolderPlus, Layers, FileCode, CheckCircle2, AlertTriangle, UploadCloud } from 'lucide-react';
+import { FileText, FolderPlus, Layers, FileCode, UploadCloud, Zap } from 'lucide-react';
 import { useProjectStore } from '../../store/useProjectStore';
 import { useAuditStore } from '../../store/useAuditStore';
 
@@ -21,25 +21,27 @@ export const SidebarNav: React.FC = () => {
   };
 
   return (
-    <aside className="w-64 bg-[#070A14] border-r border-slate-800/80 flex flex-col shrink-0 select-none">
+    <aside className="w-full h-full liquid-glass border-r border-white/[0.08] flex flex-col shrink-0 select-none">
       {/* Section Header */}
-      <div className="p-3 border-b border-slate-800 flex items-center justify-between">
-        <div className="flex items-center space-x-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-          <Layers className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Package Sheets</span>
+      <div className="p-3.5 border-b border-white/[0.08] flex items-center justify-between">
+        <div className="flex items-center space-x-2 text-xs font-semibold text-slate-200 tracking-wider">
+          <div className="w-5 h-5 rounded-md bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center">
+            <Layers className="w-3 h-3 text-cyan-400" />
+          </div>
+          <span className="font-mono uppercase text-[11px] tracking-wider text-slate-300">Package Sheets</span>
         </div>
-        <span className="text-[10px] font-mono text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+        <span className="glass-badge bg-slate-900/60 border-white/[0.08] text-slate-400">
           {documents.length} Files
         </span>
       </div>
 
       {/* Document Tree */}
-      <div className="flex-1 overflow-y-auto p-2 space-y-1">
+      <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5">
         {documents.length === 0 ? (
-          <div className="p-6 text-center text-slate-500 text-xs border border-dashed border-slate-800 rounded m-2">
-            <UploadCloud className="w-8 h-8 mx-auto text-slate-600 mb-2" />
-            <p className="font-medium text-slate-400">No documents ingested</p>
-            <p className="text-[11px] mt-1 text-slate-500">Drag blueprints or schedules to begin audit</p>
+          <div className="p-6 text-center text-slate-500 text-xs border border-dashed border-white/10 rounded-xl m-2 bg-white/[0.02]">
+            <UploadCloud className="w-8 h-8 mx-auto text-slate-600 mb-2 animate-bounce" />
+            <p className="font-medium text-slate-300">No documents ingested</p>
+            <p className="text-[11px] mt-1 text-slate-500">Drag blueprints, CAD DXF or schedules</p>
           </div>
         ) : (
           documents.map((doc) => {
@@ -52,21 +54,27 @@ export const SidebarNav: React.FC = () => {
               <button
                 key={doc.doc_id}
                 onClick={() => setActiveDocId(doc.doc_id)}
-                className={`w-full text-left p-2 rounded text-xs flex items-center justify-between group transition-all font-mono ${
+                className={`w-full text-left p-2.5 rounded-xl text-xs flex items-center justify-between group transition-all duration-180 font-mono ${
                   isActive
-                    ? 'bg-cyan-950/40 border border-cyan-500/40 text-cyan-200'
-                    : 'hover:bg-slate-900/80 border border-transparent text-slate-400 hover:text-slate-200'
+                    ? 'bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 shadow-[0_4px_16px_rgba(0,210,238,0.18),inset_0_1px_0_0_rgba(255,255,255,0.2)] font-semibold'
+                    : 'hover:bg-white/[0.05] border border-transparent text-slate-400 hover:text-slate-200 hover:border-white/[0.08]'
                 }`}
               >
-                <div className="flex items-center space-x-2 truncate">
-                  {isCAD ? (
-                    <FileCode className={`w-3.5 h-3.5 ${isActive ? 'text-cyan-400' : 'text-slate-500'}`} />
-                  ) : (
-                    <FileText className={`w-3.5 h-3.5 ${isActive ? 'text-cyan-400' : 'text-slate-500'}`} />
-                  )}
+                <div className="flex items-center space-x-2.5 truncate">
+                  <div className={`p-1 rounded-md ${isActive ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800/60 text-slate-400'}`}>
+                    {isCAD ? (
+                      <FileCode className="w-3.5 h-3.5" />
+                    ) : (
+                      <FileText className="w-3.5 h-3.5" />
+                    )}
+                  </div>
                   <span className="truncate">{doc.filename}</span>
                 </div>
-                <span className="text-[9px] px-1 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-500 uppercase">
+                <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-mono uppercase font-bold border ${
+                  isActive
+                    ? 'bg-cyan-950/80 border-cyan-500/50 text-cyan-300'
+                    : 'bg-black/40 border-white/[0.06] text-slate-500'
+                }`}>
                   {isSchedule ? 'SCHED' : isRegister ? 'REG' : isCAD ? 'CAD' : 'DWG'}
                 </span>
               </button>
@@ -75,8 +83,8 @@ export const SidebarNav: React.FC = () => {
         )}
       </div>
 
-      {/* Drag & Drop Upload Zone & Audit Trigger */}
-      <div className="p-3 border-t border-slate-800 bg-[#0A0E1A] space-y-2">
+      {/* Upload Zone & Audit Trigger */}
+      <div className="p-3 border-t border-white/[0.08] bg-[#070b16]/70 backdrop-blur-md space-y-2">
         <input
           type="file"
           ref={fileInputRef}
@@ -87,7 +95,7 @@ export const SidebarNav: React.FC = () => {
         />
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="w-full bg-[#131B2E] hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs py-2 rounded flex items-center justify-center space-x-1.5 transition-colors font-mono"
+          className="w-full glass-btn text-xs py-2 px-3 rounded-xl flex items-center justify-center space-x-2 transition-all font-mono"
         >
           <FolderPlus className="w-3.5 h-3.5 text-slate-400" />
           <span>Upload Sheets (.pdf, .dxf)</span>
@@ -97,12 +105,18 @@ export const SidebarNav: React.FC = () => {
           <button
             onClick={() => runAudit(runId)}
             disabled={isAuditing}
-            className="w-full bg-cyan-600 hover:bg-cyan-500 text-white text-xs py-2 rounded flex items-center justify-center space-x-1.5 font-bold tracking-wide transition-all shadow-lg shadow-cyan-950/50 disabled:opacity-50"
+            className="w-full glass-btn-primary text-xs py-2 px-3 rounded-xl flex items-center justify-center space-x-2 font-bold tracking-wide transition-all disabled:opacity-50"
           >
             {isAuditing ? (
-              <span className="animate-pulse">Auditing Constraints...</span>
+              <span className="animate-pulse flex items-center space-x-1.5">
+                <span className="w-2 h-2 rounded-full bg-cyan-300 animate-ping" />
+                <span>Auditing Constraints...</span>
+              </span>
             ) : (
-              <span>⚡ Execute Verification</span>
+              <span className="flex items-center space-x-1.5">
+                <Zap className="w-3.5 h-3.5 fill-current" />
+                <span>Execute Verification</span>
+              </span>
             )}
           </button>
         )}

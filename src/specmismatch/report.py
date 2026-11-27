@@ -21,6 +21,10 @@ TITLES = {
     FindingType.REVISION_UNVERIFIABLE: "Revision cannot be checked (no register)",
     FindingType.UNRESOLVED_MATCH: "An ID could not be matched",
     FindingType.UNIT_AMBIGUITY: "Unit is missing or unclear",
+    FindingType.MATERIAL_CONFLICT: "Material grade differs between documents",
+    FindingType.QUANTITY_DISCREPANCY: "Quantity differs between drawing and BOQ",
+    FindingType.SPECIFICATION_GAP: "Required specification clause not found",
+    FindingType.COMPLETENESS_MISSING: "Required document type is missing",
 }
 LOW_CONF = 0.6
 
@@ -109,3 +113,55 @@ source documents and decide.</p>
 {f'<h2>Limits of this run</h2><ul>{warn}</ul>' if warn else ''}
 <footer>Each outlined box is where the value was read. Readings marked low confidence may be wrong: look at the crop.</footer>
 </main></body></html>"""
+
+
+# ---------------------------------------------------------------------------
+# Phase 4 — CSV report builder
+# ---------------------------------------------------------------------------
+
+def build_csv_report(findings: list[Finding],
+                     review_states: dict[str, str] | None = None) -> str:
+    """Build a CSV-formatted findings report.
+
+    Args:
+        findings: list of Finding objects
+        review_states: optional dict mapping finding_id → review_state string
+
+    Returns:
+        CSV string (UTF-8, comma-separated with headers).
+    """
+    import csv
+    import io
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        "finding_id", "type", "severity", "project_id", "subject", "message",
+        "low_confidence", "review_state",
+        "evidence_doc_1", "evidence_page_1", "evidence_doc_2", "evidence_page_2",
+    ])
+
+    for f in findings:
+        ev = f.evidence
+        doc1 = ev[0].provenance.doc_id if len(ev) > 0 else ""
+        pag1 = ev[0].provenance.page if len(ev) > 0 else ""
+        doc2 = ev[1].provenance.doc_id if len(ev) > 1 else ""
+        pag2 = ev[1].provenance.page if len(ev) > 1 else ""
+
+        # Severity heuristic
+        severity = "high" if f.type in (
+            FindingType.DIMENSION_CONFLICT, FindingType.REVISION_INCONSISTENCY,
+            FindingType.MATERIAL_CONFLICT
+        ) else "medium" if f.type in (
+            FindingType.UNRESOLVED_REFERENCE, FindingType.QUANTITY_DISCREPANCY,
+            FindingType.SPECIFICATION_GAP
+        ) else "low"
+
+        state = (review_states or {}).get(f.finding_id, "needs_human_review")
+
+        writer.writerow([
+            f.finding_id, f.type.value, severity, f.project_id, f.subject,
+            f.message, f.low_confidence, state, doc1, pag1, doc2, pag2,
+        ])
+
+    return output.getvalue()

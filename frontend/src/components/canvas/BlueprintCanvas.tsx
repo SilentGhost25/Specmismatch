@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import {
   AlertTriangle, Wrench, Layers, Columns, Eye, Microscope,
   Network, BarChart3, Database, FileCode, CheckCircle2, Info, X, Sparkles,
+  FolderKanban, FileWarning, FileText, Box, PanelLeft, PanelRight,
 } from 'lucide-react';
 import { useCanvasStore } from '../../store/useCanvasStore';
 import { useProjectStore } from '../../store/useProjectStore';
@@ -18,6 +19,10 @@ import { KnowledgeGraphView } from '../views/KnowledgeGraphView';
 import { TakeoffCarbonRiskView } from '../views/TakeoffCarbonRiskView';
 import { ForensicsLabView } from '../views/ForensicsLabView';
 import { DuckDBLedgerView } from '../views/DuckDBLedgerView';
+import { ProjectDashboard } from '../views/ProjectDashboard';
+import { FindingsWorkspace } from '../views/FindingsWorkspace';
+import { DocumentViewer } from '../views/DocumentViewer';
+import { BuildingTwin3DView } from '../views/BuildingTwin3DView';
 import { apiClient } from '../../services/apiClient';
 import { RegionDecision, TakeoffComponent } from '../../types/api';
 
@@ -63,6 +68,8 @@ export const BlueprintCanvas: React.FC = () => {
     blinkSpeedMs,
     preprocessMethod, setPreprocessMethod,
     layers, toggleLayer,
+    sidebarOpen, toggleSidebar,
+    inspectorOpen, toggleInspector,
   } = useSimulationStore();
 
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -71,6 +78,8 @@ export const BlueprintCanvas: React.FC = () => {
   const [blinkState, setBlinkState] = useState<'A' | 'B'>('A');
   const [inspectedComp, setInspectedComp] = useState<TakeoffComponent | null>(null);
   const [inspectedDecision, setInspectedDecision] = useState<RegionDecision | null>(null);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [activeProjectRunId, setActiveProjectRunId] = useState<string | null>(null);
 
   useEffect(() => {
     if (opticalDiffMode !== 'blink') return;
@@ -127,118 +136,152 @@ export const BlueprintCanvas: React.FC = () => {
   const evRight = activeFinding?.evidence.find((e) => e.provenance.doc_id === partnerDocId && e.provenance.bbox);
 
   return (
-    <div className="relative flex-1 h-full flex flex-col bg-[#050811] overflow-hidden select-none">
-      {/* Top 5-Mode Workbench Bar */}
-      <div className="h-10 bg-[#070A14] border-b border-slate-800 px-3 flex items-center justify-between shrink-0 z-20 font-mono text-[11px]">
-        <div className="flex items-center space-x-1">
-          {[
-            { id: 'blueprint' as const, label: 'Blueprint & Auto-Fix', icon: <Eye className="w-3.5 h-3.5" /> },
-            { id: 'graph' as const, label: 'Knowledge Graph', icon: <Network className="w-3.5 h-3.5" /> },
-            { id: 'takeoff' as const, label: 'Takeoff, CO2e & What-If', icon: <BarChart3 className="w-3.5 h-3.5" /> },
-            { id: 'forensics' as const, label: 'DIQA Forensics Lab', icon: <Microscope className="w-3.5 h-3.5" /> },
-            { id: 'sql' as const, label: 'DuckDB SQL & SHA-256', icon: <Database className="w-3.5 h-3.5" /> },
-          ].map((tab) => (
+    <div className="relative flex-1 h-full flex flex-col bg-transparent overflow-hidden select-none">
+      {/* CAD Workbench Bar: Displayed ONLY in 2D Blueprint Mode */}
+      {viewMode === 'blueprint' && (
+        <div className="h-11 liquid-glass border-b border-white/[0.08] px-3 flex items-center justify-between shrink-0 z-20 font-mono text-[11px] shadow-sm">
+          {/* Left: Page Switcher & Dimensions */}
+          <div className="flex items-center space-x-2">
             <button
-              key={tab.id}
-              onClick={() => setViewMode(tab.id)}
-              className={`px-2.5 py-1 rounded flex items-center space-x-1.5 transition-all ${
-                viewMode === tab.id
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 font-bold shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent'
+              onClick={toggleSidebar}
+              className={`px-2.5 py-1 rounded-lg border flex items-center space-x-1.5 transition-all ${
+                sidebarOpen
+                  ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200 font-semibold'
+                  : 'glass-btn text-slate-400 hover:text-white'
               }`}
+              title="Toggle Package Sheets Sidebar"
             >
-              {tab.icon}
-              <span>{tab.label}</span>
+              <PanelLeft className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Sheets</span>
             </button>
-          ))}
-        </div>
 
-        {/* Blueprint Split & Optical Controls when in Blueprint Mode */}
-        {viewMode === 'blueprint' && runId && (
-          <div className="flex items-center space-x-1.5 text-[10px]">
-            {/* Multi-Page Switcher & Sheet Size Badge */}
             {totalPages > 1 && (
-              <div className="flex items-center space-x-1 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-slate-200">
+              <div className="flex items-center space-x-1 bg-black/40 border border-white/[0.1] rounded-lg px-2 py-0.5 text-slate-200">
                 <button
                   onClick={() => setActivePage(Math.max(1, activePage - 1))}
                   disabled={activePage <= 1}
-                  className="px-1 hover:text-cyan-300 disabled:opacity-40"
+                  className="px-1 hover:text-cyan-300 disabled:opacity-40 transition-colors"
                   title="Previous Page"
                 >
                   ◀
                 </button>
                 <span className="text-[10px] font-bold text-cyan-300">
-                  Page {activePage}/{totalPages}
+                  {activePage} / {totalPages}
                 </span>
                 <button
                   onClick={() => setActivePage(Math.min(totalPages, activePage + 1))}
                   disabled={activePage >= totalPages}
-                  className="px-1 hover:text-cyan-300 disabled:opacity-40"
+                  className="px-1 hover:text-cyan-300 disabled:opacity-40 transition-colors"
                   title="Next Page"
                 >
                   ▶
                 </button>
               </div>
             )}
-            <span className="text-[9px] text-slate-500 border border-slate-800 px-1.5 py-0.5 rounded">
+
+            <span className="text-[9px] text-slate-400 border border-white/[0.08] bg-black/30 px-2 py-0.5 rounded-lg">
               {Math.round(SHEET_WIDTH_PT)}×{Math.round(SHEET_HEIGHT_PT)}pt
             </span>
-
-            {/* Blueprint Split & Optical Controls when in Blueprint Mode */}
-            <button
-              onClick={() => setSplitMode(splitMode === 'cross_sheet' ? 'none' : 'cross_sheet')}
-              className={`px-2 py-1 rounded border flex items-center space-x-1 ${
-                splitMode === 'cross_sheet'
-                  ? 'bg-cyan-950/60 border-cyan-500 text-cyan-200 font-bold'
-                  : 'border-slate-700 text-slate-400 hover:text-white'
-              }`}
-              title="Compare active sheet side-by-side with Schedule/Register + animated Bezier spline"
-            >
-              <Columns className="w-3 h-3" />
-              <span>Split Docs</span>
-            </button>
-
-            {lastFixResult && (
-              <button
-                onClick={() => setSplitMode(splitMode === 'before_after' ? 'none' : 'before_after')}
-                className={`px-2 py-1 rounded border flex items-center space-x-1 ${
-                  splitMode === 'before_after'
-                    ? 'bg-emerald-950/70 border-emerald-500 text-emerald-200 font-bold'
-                    : 'border-emerald-700/60 text-emerald-300 hover:bg-emerald-950/40'
-                }`}
-              >
-                <Sparkles className="w-3 h-3" />
-                <span>Before ↔ Auto-Fix</span>
-              </button>
-            )}
-
-            <select
-              value={opticalDiffMode}
-              onChange={(e) => setOpticalDiffMode(e.target.value as 'none' | 'difference' | 'blink')}
-              className="bg-[#0D1322] border border-slate-700 rounded px-1.5 py-0.5 text-slate-300"
-              title="Optical Visual Diff (mix-blend-mode: difference or Blink Comparator)"
-            >
-              <option value="none">Optical: Normal</option>
-              <option value="difference">Optical: Diff Blend</option>
-              <option value="blink">Optical: Blink ({blinkSpeedMs}ms)</option>
-            </select>
-
-            <select
-              value={preprocessMethod}
-              onChange={(e) => setPreprocessMethod(e.target.value)}
-              className="bg-[#0D1322] border border-slate-700 rounded px-1.5 py-0.5 text-slate-300"
-              title="OpenCV Preprocessing Preview Layer"
-            >
-              <option value="none">CV: Original</option>
-              <option value="otsu">CV: Otsu Binary</option>
-              <option value="clahe">CV: CLAHE Contrast</option>
-              <option value="adaptive">CV: Adaptive Thresh</option>
-            </select>
           </div>
-        )}
-      </div>
+
+          {/* Center: Tools (Split, Diff, OpenCV) */}
+          <div className="flex items-center space-x-2">
+            {runId && (
+              <>
+                <button
+                  onClick={() => setSplitMode(splitMode === 'cross_sheet' ? 'none' : 'cross_sheet')}
+                  className={`px-2.5 py-1 rounded-lg border flex items-center space-x-1.5 transition-all ${
+                    splitMode === 'cross_sheet'
+                      ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 font-bold shadow-[0_0_12px_rgba(0,210,238,0.2)]'
+                      : 'glass-btn border-white/[0.08] text-slate-300 hover:text-white'
+                  }`}
+                  title="Compare active sheet side-by-side with Schedule/Register"
+                >
+                  <Columns className="w-3 h-3 text-cyan-400" />
+                  <span>Split Docs</span>
+                </button>
+
+                {lastFixResult && (
+                  <button
+                    onClick={() => setSplitMode(splitMode === 'before_after' ? 'none' : 'before_after')}
+                    className={`px-2.5 py-1 rounded-lg border flex items-center space-x-1.5 transition-all ${
+                      splitMode === 'before_after'
+                        ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 font-bold shadow-[0_0_12px_rgba(16,185,129,0.25)]'
+                        : 'glass-btn border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/15'
+                    }`}
+                  >
+                    <Sparkles className="w-3 h-3 text-emerald-400" />
+                    <span>Before ↔ Auto-Fix</span>
+                  </button>
+                )}
+
+                <select
+                  value={opticalDiffMode}
+                  onChange={(e) => setOpticalDiffMode(e.target.value as 'none' | 'difference' | 'blink')}
+                  className="glass-input rounded-lg px-2 py-0.5 text-slate-200 text-[10px]"
+                  title="Optical Visual Diff (mix-blend-mode: difference or Blink)"
+                >
+                  <option value="none">Optical: Normal</option>
+                  <option value="difference">Optical: Diff Blend</option>
+                  <option value="blink">Optical: Blink ({blinkSpeedMs}ms)</option>
+                </select>
+
+                <select
+                  value={preprocessMethod}
+                  onChange={(e) => setPreprocessMethod(e.target.value)}
+                  className="glass-input rounded-lg px-2 py-0.5 text-slate-200 text-[10px]"
+                  title="OpenCV Preprocessing Filter"
+                >
+                  <option value="none">CV: Original</option>
+                  <option value="otsu">CV: Otsu Binary</option>
+                  <option value="clahe">CV: CLAHE Contrast</option>
+                  <option value="adaptive">CV: Adaptive Thresh</option>
+                </select>
+              </>
+            )}
+          </div>
+
+          {/* Right: Toggle Inspector */}
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={toggleInspector}
+              className={`px-2.5 py-1 rounded-lg border flex items-center space-x-1.5 transition-all ${
+                inspectorOpen
+                  ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200 font-semibold'
+                  : 'glass-btn text-slate-400 hover:text-white'
+              }`}
+              title="Toggle Findings Inspector Panel"
+            >
+              <PanelRight className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Inspector</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Mode Switch Router */}
+      {viewMode === 'building3d' && (
+        <BuildingTwin3DView
+          projectId={activeProjectId || 'demo-project'}
+          runId={activeProjectRunId || runId || 'demo-run'}
+          onOpenFindings={() => setViewMode('findings')}
+        />
+      )}
+      {viewMode === 'projects' && (
+        <ProjectDashboard
+          activeProjectId={activeProjectId}
+          activeRunId={activeProjectRunId}
+          onSelectProjectRun={(pid, rid) => {
+            setActiveProjectId(pid);
+            setActiveProjectRunId(rid);
+          }}
+          onOpenFindings={() => setViewMode('findings')}
+        />
+      )}
+      {viewMode === 'findings' && (
+        <FindingsWorkspace projectId={activeProjectId} runId={activeProjectRunId} />
+      )}
+      {viewMode === 'docs' && <DocumentViewer />}
       {viewMode === 'graph' && <KnowledgeGraphView />}
       {viewMode === 'takeoff' && <TakeoffCarbonRiskView />}
       {viewMode === 'forensics' && <ForensicsLabView />}

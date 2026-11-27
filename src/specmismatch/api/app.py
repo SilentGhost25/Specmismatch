@@ -9,17 +9,19 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from ..core.key_vault import hydrate_env
-from .routes import audit, benchmark, canvas, project, providers
+from .auth import require_auth
+from .routes import audit, benchmark, building_3d, canvas, graph, project, projects, providers, reviews, rfi
 
 app = FastAPI(
     title="ConstructGraph Pro Engine",
     description="Multi-Document Relational Constraint & Commercial Blueprint Intelligence API",
     version="2.5.0",
+    dependencies=[Depends(require_auth)],
 )
 
 # CORS configuration for the React frontend (Vite dev server)
@@ -33,6 +35,11 @@ app.add_middleware(
 
 # Register API routes
 app.include_router(project.router)
+app.include_router(projects.router)   # Named project workspaces (Phase 1)
+app.include_router(reviews.router)    # Finding review workflow (Phase 1)
+app.include_router(graph.router)      # Building intelligence graph & impact (Phase 5)
+app.include_router(rfi.router)        # RFI workflow & revision timeline (Phase 6)
+app.include_router(building_3d.router) # 2D-to-3D Building Intelligence & Substitution Simulator
 app.include_router(audit.router)
 app.include_router(canvas.router)
 app.include_router(benchmark.router)
@@ -51,6 +58,13 @@ def health_check() -> dict[str, str]:
     return {
         "status": "healthy",
         "platform": "ConstructGraph Pro",
-        "version": "2.4.0",
+        "version": "2.5.0",
         "engine": "FastAPI + DuckDB + Vector FastPath",
     }
+
+
+# Mount modern frontend production UI if dist directory exists
+FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+if FRONTEND_DIST.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend_ui")
+

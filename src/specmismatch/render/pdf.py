@@ -8,8 +8,12 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from reportlab.pdfbase.pdfmetrics import stringWidth
-from reportlab.pdfgen.canvas import Canvas
+try:
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    from reportlab.pdfgen.canvas import Canvas
+except ImportError:
+    stringWidth = lambda s, font, size: len(s) * size * 0.5  # fallback metric estimate
+    Canvas = None
 
 from ..core.schemas import BBox, DocContent, DocType, LabelBox, ProjectSpec, Prop
 from ..synthetic import format_id

@@ -202,40 +202,40 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
   const linkedComp = takeoffSummary?.components.find((c) => c.component_id === compKey);
 
   return (
-    <aside className="h-full bg-[#0A0E1A] border-l border-slate-800/90 flex flex-col shrink-0 select-none">
-      {/* Inspector Tab Bar */}
-      <div className="p-2 border-b border-slate-800 bg-[#070A14] flex items-center space-x-1 font-mono text-[10px]">
+    <aside className="h-full liquid-glass border-l border-white/[0.08] flex flex-col shrink-0 select-none">
+      {/* Inspector Segmented Tab Bar */}
+      <div className="p-2.5 border-b border-white/[0.08] bg-black/40 backdrop-blur-md flex items-center space-x-1.5 font-mono text-[11px]">
         <button
           onClick={() => setActiveTab('findings')}
-          className={`flex-1 py-1.5 px-2 rounded flex items-center justify-center space-x-1 transition-all ${
+          className={`flex-1 py-1.5 px-2 rounded-xl flex items-center justify-center space-x-1.5 transition-all duration-180 ${
             activeTab === 'findings'
-              ? 'bg-rose-950/60 text-rose-200 border border-rose-700/60 font-bold'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-rose-500/20 text-rose-200 border border-rose-500/40 font-bold shadow-[0_2px_10px_rgba(244,63,94,0.2),inset_0_1px_0_0_rgba(255,255,255,0.2)]'
+              : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
           }`}
         >
-          <AlertTriangle className="w-3 h-3" />
+          <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
           <span>Findings ({findings.length})</span>
         </button>
         <button
           onClick={() => setActiveTab('evidence')}
-          className={`flex-1 py-1.5 px-2 rounded flex items-center justify-center space-x-1 transition-all ${
+          className={`flex-1 py-1.5 px-2 rounded-xl flex items-center justify-center space-x-1.5 transition-all duration-180 ${
             activeTab === 'evidence'
-              ? 'bg-cyan-950/60 text-cyan-200 border border-cyan-700/60 font-bold'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-bold shadow-[0_2px_10px_rgba(0,210,238,0.2),inset_0_1px_0_0_rgba(255,255,255,0.2)]'
+              : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
           }`}
         >
-          <Wrench className="w-3 h-3" />
+          <Wrench className="w-3.5 h-3.5 text-cyan-400" />
           <span>Evidence & Fix</span>
         </button>
         <button
           onClick={() => setActiveTab('loops')}
-          className={`flex-1 py-1.5 px-2 rounded flex items-center justify-center space-x-1 transition-all ${
+          className={`flex-1 py-1.5 px-2 rounded-xl flex items-center justify-center space-x-1.5 transition-all duration-180 ${
             activeTab === 'loops'
-              ? 'bg-purple-950/60 text-purple-200 border border-purple-700/60 font-bold'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-purple-500/20 text-purple-200 border border-purple-500/40 font-bold shadow-[0_2px_10px_rgba(168,85,247,0.2),inset_0_1px_0_0_rgba(255,255,255,0.2)]'
+              : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
           }`}
         >
-          <Layers className="w-3 h-3" />
+          <Layers className="w-3.5 h-3.5 text-purple-400" />
           <span>Loops ({polygonLoops?.closed_loop_count ?? 0})</span>
         </button>
       </div>
@@ -243,35 +243,35 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
       {/* TAB 1: Findings Ledger (@tanstack/react-table) */}
       {activeTab === 'findings' && (
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="p-2 border-b border-slate-800/70">
+          <div className="p-2.5 border-b border-white/[0.06]">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={globalFilter}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 placeholder="Filter marks, types, messages..."
-                className="w-full bg-[#050811] border border-slate-800 focus:border-cyan-500 rounded pl-8 pr-2.5 py-1.5 text-[11px] text-white font-mono outline-none"
+                className="w-full glass-input rounded-xl pl-9 pr-3 py-1.5 text-[11px] text-white font-mono"
               />
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto">
             {findings.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500 font-mono">
-                <ShieldCheck className="w-8 h-8 text-emerald-500/70 mx-auto mb-2" />
+              <div className="p-8 text-center text-xs text-slate-400 font-mono">
+                <ShieldCheck className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
                 {runId ? '0 Discrepancies — Package Harmonized' : 'Load a Blueprint or Demo to inspect'}
               </div>
             ) : (
               <table className="w-full text-left border-collapse">
-                <thead className="bg-[#070A14] sticky top-0 text-[9px] font-mono text-slate-400 uppercase border-b border-slate-800">
+                <thead className="bg-black/40 backdrop-blur-md sticky top-0 text-[9px] font-mono text-slate-400 uppercase border-b border-white/[0.08]">
                   {table.getHeaderGroups().map((hg) => (
                     <tr key={hg.id}>
                       {hg.headers.map((h) => (
                         <th
                           key={h.id}
                           onClick={h.column.getToggleSortingHandler()}
-                          className="p-2 cursor-pointer hover:text-white"
+                          className="p-2.5 cursor-pointer hover:text-white"
                         >
                           <span className="inline-flex items-center space-x-1">
                             <span>{flexRender(h.column.columnDef.header, h.getContext())}</span>
@@ -293,12 +293,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
                           focusOnFinding(f);
                           setActiveTab('evidence');
                         }}
-                        className={`border-b border-slate-800/60 cursor-pointer transition-colors ${
-                          isSel ? 'bg-rose-950/30' : 'hover:bg-slate-900/60'
+                        className={`border-b border-white/[0.04] cursor-pointer transition-colors ${
+                          isSel ? 'bg-rose-500/15' : 'hover:bg-white/[0.04]'
                         }`}
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id} className="p-2 align-top">
+                          <td key={cell.id} className="p-2.5 align-top">
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </td>
                         ))}
@@ -314,17 +314,17 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
 
       {/* TAB 2: Side-by-Side Evidence Crops + Live Auto-Fix + User Re-Edit & Exit */}
       {activeTab === 'evidence' && (
-        <div className="flex-1 overflow-y-auto p-3 space-y-3 text-xs font-mono">
+        <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs font-mono">
           {!selectedFinding ? (
             <div className="p-6 text-center text-slate-500">Select a finding to inspect evidence & Auto-Fix.</div>
           ) : (
             <>
-              <div className="bg-[#070A14] border border-rose-800/60 rounded p-2.5 space-y-1">
+              <div className="liquid-glass-subtle border-rose-500/30 rounded-2xl p-3.5 space-y-1.5 shadow-[0_4px_16px_rgba(244,63,94,0.1)]">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-rose-300">{selectedFinding.subject}</span>
+                  <span className="font-bold text-rose-300 font-mono tracking-tight">{selectedFinding.subject}</span>
                   <button
                     onClick={() => onOpenDetail(selectedFinding)}
-                    className="text-[10px] text-cyan-400 hover:underline"
+                    className="glass-badge bg-cyan-500/15 border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/25"
                   >
                     Full Dossier
                   </button>
@@ -334,10 +334,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
 
               {/* Side-by-Side Live Evidence Crop Strip */}
               {runId && ev0?.provenance?.bbox && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {[ev0, ev1].filter(Boolean).map((ev, idx) => (
-                    <div key={idx} className="bg-[#050811] border border-slate-800 rounded p-1.5">
-                      <div className="text-[9px] text-cyan-300 truncate mb-1">
+                    <div key={idx} className="liquid-glass-subtle rounded-xl p-2.5 space-y-1">
+                      <div className="text-[9px] text-cyan-300 truncate font-semibold">
                         {ev!.provenance.doc_id} (p.{ev!.provenance.page || 1})
                       </div>
                       {ev!.provenance.bbox ? (
@@ -352,12 +352,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
                             ev!.provenance.page || 1
                           )}
                           alt="Evidence Crop"
-                          className="w-full h-16 object-contain bg-white rounded border border-slate-700"
+                          className="w-full h-16 object-contain bg-white rounded-lg border border-slate-300 shadow-sm"
                         />
                       ) : (
                         <div className="h-16 flex items-center justify-center text-[10px] text-slate-500">No BBox</div>
                       )}
-                      <div className="text-[9px] text-slate-400 mt-1 truncate">
+                      <div className="text-[9px] text-slate-400 truncate">
                         Val: {String(ev!.value ?? ev!.raw_text ?? '')} {ev!.unit || ''}
                       </div>
                     </div>
@@ -376,43 +376,46 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
               )}
 
               {/* Auto-Fix Governing Option & Apply */}
-              <div className="bg-[#070A14] border border-emerald-800/50 rounded p-2.5 space-y-2">
-                <div className="text-[10px] text-emerald-300 font-bold uppercase">Auto-Fix & Live Redraw</div>
-                <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+              <div className="liquid-glass-subtle border-emerald-500/30 rounded-2xl p-3.5 space-y-2.5">
+                <div className="text-[10px] text-emerald-300 font-bold uppercase tracking-wider flex items-center space-x-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Auto-Fix & Live Redraw</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[10px]">
                   <button
                     onClick={() => setSelectedOpt('opt_schedule_governs')}
-                    className={`py-1.5 px-2 rounded border text-center ${
+                    className={`py-2 px-2.5 rounded-xl border text-center transition-all ${
                       selectedOpt === 'opt_schedule_governs'
-                        ? 'bg-emerald-950/70 border-emerald-500 text-emerald-200 font-bold'
-                        : 'border-slate-800 text-slate-400'
+                        ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-100 font-bold shadow-[0_2px_10px_rgba(16,185,129,0.25)]'
+                        : 'glass-btn text-slate-400 hover:text-slate-200'
                     }`}
                   >
                     Schedule Governs
                   </button>
                   <button
                     onClick={() => setSelectedOpt('opt_drawing_governs')}
-                    className={`py-1.5 px-2 rounded border text-center ${
+                    className={`py-2 px-2.5 rounded-xl border text-center transition-all ${
                       selectedOpt === 'opt_drawing_governs'
-                        ? 'bg-emerald-950/70 border-emerald-500 text-emerald-200 font-bold'
-                        : 'border-slate-800 text-slate-400'
+                        ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-100 font-bold shadow-[0_2px_10px_rgba(16,185,129,0.25)]'
+                        : 'glass-btn text-slate-400 hover:text-slate-200'
                     }`}
                   >
                     Drawing Governs
                   </button>
                 </div>
 
-                <div className="flex space-x-1.5">
+                <div className="flex space-x-2 pt-1">
                   <button
                     onClick={() => handleApplyOrRefineFix(false)}
                     disabled={applyingFix}
-                    className="flex-1 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded font-bold text-[11px] flex items-center justify-center space-x-1"
+                    className="flex-1 py-2 glass-btn-primary rounded-xl font-bold text-[11px] flex items-center justify-center space-x-1.5 disabled:opacity-50"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{applyingFix ? 'Applying...' : 'Apply Auto-Fix & Cloud'}</span>
                   </button>
                   <button
                     onClick={() => openRemediation(selectedFinding.finding_id)}
-                    className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded text-[10px]"
+                    className="px-3 py-2 glass-btn rounded-xl text-cyan-300 text-[10px]"
                   >
                     Studio
                   </button>
@@ -421,10 +424,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
 
               {/* Active Auto-Fix Status + User-Driven Re-Edit & Clean Exit */}
               {(lastFixResult || splitMode === 'before_after') && (
-                <div className="bg-emerald-950/20 border border-emerald-600/60 rounded p-2.5 space-y-2">
+                <div className="liquid-glass-elevated border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-emerald-300 font-bold flex items-center space-x-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span className="text-[10px] text-emerald-300 font-bold flex items-center space-x-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                       <span>
                         Fixed: {lastFixResult?.closed_loop_verification.before_findings_count ?? '?'} →{' '}
                         {lastFixResult?.closed_loop_verification.after_findings_count ?? 0} Residual
@@ -432,31 +435,31 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
                     </span>
                     <button
                       onClick={handleExitAutoFix}
-                      className="px-2 py-0.5 bg-rose-950/80 hover:bg-rose-900 border border-rose-700 text-rose-200 rounded text-[10px] flex items-center space-x-1"
+                      className="px-2.5 py-1 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-200 rounded-lg text-[10px] flex items-center space-x-1 transition-all"
                       title="Exit Auto-Fix & Revert View (Esc)"
                     >
                       <X className="w-3 h-3" />
-                      <span>Exit Auto-Fix</span>
+                      <span>Exit</span>
                     </button>
                   </div>
 
-                  <div className="text-[10px] text-slate-300 font-semibold pt-1 border-t border-emerald-900/60">
+                  <div className="text-[10px] text-slate-300 font-semibold pt-1 border-t border-white/[0.06]">
                     Refine / Re-Edit Specification:
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-2 gap-2">
                     <input
                       type="number"
                       placeholder="Width mm"
                       value={customW}
                       onChange={(e) => setCustomW(e.target.value)}
-                      className="bg-[#050811] border border-slate-700 rounded px-2 py-1 text-[11px] text-white"
+                      className="glass-input rounded-xl px-2.5 py-1.5 text-[11px] text-white"
                     />
                     <input
                       type="number"
                       placeholder="Depth mm"
                       value={customD}
                       onChange={(e) => setCustomD(e.target.value)}
-                      className="bg-[#050811] border border-slate-700 rounded px-2 py-1 text-[11px] text-white"
+                      className="glass-input rounded-xl px-2.5 py-1.5 text-[11px] text-white"
                     />
                   </div>
                   <input
@@ -464,21 +467,21 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
                     placeholder="Custom revision note / instruction (e.g. ADDENDUM-04)"
                     value={customNote}
                     onChange={(e) => setCustomNote(e.target.value)}
-                    className="w-full bg-[#050811] border border-slate-700 rounded px-2 py-1 text-[11px] text-white"
+                    className="w-full glass-input rounded-xl px-2.5 py-1.5 text-[11px] text-white"
                   />
                   <button
                     onClick={() => handleApplyOrRefineFix(true)}
                     disabled={applyingFix}
-                    className="w-full py-1.5 bg-cyan-700 hover:bg-cyan-600 text-white rounded font-bold text-[10px] flex items-center justify-center space-x-1"
+                    className="w-full py-2 glass-btn rounded-xl font-bold text-[10px] text-cyan-200 hover:text-white flex items-center justify-center space-x-1.5"
                   >
-                    <RotateCcw className="w-3 h-3" />
+                    <RotateCcw className="w-3 h-3 text-cyan-400" />
                     <span>Regenerate Fix With Custom Spec</span>
                   </button>
                 </div>
               )}
 
               {remediationNote && (
-                <div className="bg-[#050811] border border-slate-800 rounded p-2 text-[10px] text-slate-300 whitespace-pre-wrap font-sans max-h-32 overflow-y-auto">
+                <div className="liquid-glass-subtle rounded-xl p-2.5 text-[10px] text-slate-300 whitespace-pre-wrap font-sans max-h-32 overflow-y-auto">
                   {remediationNote}
                 </div>
               )}
@@ -489,37 +492,37 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
 
       {/* TAB 3: Loops & Region Explainability Ledger */}
       {activeTab === 'loops' && (
-        <div className="flex-1 overflow-y-auto p-3 space-y-2 text-[11px] font-mono">
-          <div className="text-[10px] text-purple-300 font-bold uppercase">
+        <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-[11px] font-mono">
+          <div className="text-[10px] text-purple-300 font-bold uppercase tracking-wider">
             Closed Polygons ({polygonLoops?.closed_loop_count ?? 0})
           </div>
           {(polygonLoops?.loops || []).map((lp) => (
-            <div key={lp.loop_id} className="bg-[#070A14] border border-purple-900/50 rounded p-2">
+            <div key={lp.loop_id} className="liquid-glass-subtle rounded-xl p-2.5 space-y-0.5">
               <div className="text-purple-300 font-bold">{lp.loop_id} · {lp.doc_id}</div>
               <div className="text-[10px] text-slate-400">Area: {lp.area_pt2} pt²</div>
             </div>
           ))}
-          <div className="text-[10px] text-amber-300 font-bold uppercase pt-2">
+          <div className="text-[10px] text-amber-300 font-bold uppercase tracking-wider pt-2 border-t border-white/[0.06]">
             Region Decision Ledger ({regionDecisions.length})
           </div>
           {regionDecisions.slice(0, 20).map((rd) => (
-            <div key={rd.region_id} className="bg-[#070A14] border border-slate-800 rounded p-2">
+            <div key={rd.region_id} className="liquid-glass-subtle rounded-xl p-2.5 space-y-0.5">
               <div className="flex items-center justify-between text-[10px]">
                 <span className="text-white font-bold truncate max-w-[140px]">&quot;{rd.text}&quot;</span>
-                <span className="text-amber-300 uppercase text-[9px]">{rd.status}</span>
+                <span className="text-amber-300 uppercase text-[9px] font-bold">{rd.status}</span>
               </div>
-              <div className="text-[10px] text-slate-400 font-sans mt-0.5">{rd.reason}</div>
+              <div className="text-[10px] text-slate-400 font-sans mt-0.5 leading-relaxed">{rd.reason}</div>
             </div>
           ))}
         </div>
       )}
 
       {/* Persistent Footer CTA */}
-      <div className="p-2.5 border-t border-slate-800 bg-[#070A14]">
+      <div className="p-3 border-t border-white/[0.08] bg-black/40 backdrop-blur-md">
         <button
           onClick={onOpenRFI}
           disabled={!runId || findings.length === 0}
-          className="w-full py-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white rounded font-mono font-bold text-xs flex items-center justify-center space-x-1.5 shadow-lg shadow-cyan-950/40"
+          className="w-full py-2.5 glass-btn-primary rounded-xl font-mono font-bold text-xs flex items-center justify-center space-x-2 shadow-lg disabled:opacity-40"
         >
           <FileText className="w-3.5 h-3.5" />
           <span>Draft Official AIA G716 RFI</span>

@@ -6,6 +6,18 @@ from pathlib import Path
 
 ALLOWED_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".json", ".csv", ".txt", ".yaml"}
 
+MAX_PDF_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB
+MAX_PDF_PAGES = 20
+
+
+def validate_upload_size(size_bytes: int) -> None:
+    """Raise ValueError if an uploaded file exceeds MAX_PDF_SIZE_BYTES."""
+    if size_bytes < 0:
+        raise ValueError("Upload size cannot be negative")
+    if size_bytes > MAX_PDF_SIZE_BYTES:
+        mb = MAX_PDF_SIZE_BYTES // (1024 * 1024)
+        raise ValueError(f"File size {size_bytes} bytes exceeds maximum allowed {mb} MB")
+
 
 def resolve_inside(root: Path, user_path: str, suffixes: set[str] | None = None) -> Path:
     """Resolve user_path under root; raise PermissionError on escape or disallowed suffix."""

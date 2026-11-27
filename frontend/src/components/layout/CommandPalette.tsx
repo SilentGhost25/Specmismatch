@@ -41,25 +41,25 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onOpenSettings }
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-24 p-4" onClick={() => setOpen(false)}>
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-start justify-center pt-24 p-4 animate-in fade-in duration-150" onClick={() => setOpen(false)}>
       <div
-        className="w-full max-w-lg bg-[#0D1322] border border-cyan-700/60 rounded-lg shadow-2xl overflow-hidden font-mono text-xs"
+        className="w-full max-w-lg liquid-glass-elevated rounded-2xl shadow-2xl overflow-hidden font-mono text-xs animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         <Command className="w-full">
-          <div className="flex items-center border-b border-slate-800 px-3">
-            <Search className="w-4 h-4 text-cyan-400 mr-2 shrink-0" />
+          <div className="flex items-center border-b border-white/[0.08] px-4">
+            <Search className="w-4 h-4 text-cyan-400 mr-2.5 shrink-0" />
             <Command.Input
               placeholder="Jump to sheet, load blueprint suite, switch view, or open AI Vault..."
-              className="w-full bg-transparent py-3 text-white outline-none placeholder:text-slate-500"
+              className="w-full bg-transparent py-3.5 text-white outline-none placeholder:text-slate-400 text-xs"
               autoFocus
             />
           </div>
-          <Command.List className="max-h-80 overflow-y-auto p-2 space-y-1">
-            <Command.Empty className="p-4 text-center text-slate-500">No matching commands.</Command.Empty>
+          <Command.List className="max-h-80 overflow-y-auto p-2.5 space-y-1">
+            <Command.Empty className="p-4 text-center text-slate-500 font-mono">No matching commands.</Command.Empty>
 
             {documents.length > 0 && (
-              <Command.Group heading="Active Package Sheets" className="text-[10px] text-slate-400 px-2 py-1">
+              <Command.Group heading="Active Package Sheets" className="text-[10px] text-slate-400 px-2.5 py-1">
                 {documents.map((d) => (
                   <Command.Item
                     key={d.doc_id}
@@ -68,7 +68,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onOpenSettings }
                       setViewMode('blueprint');
                       setOpen(false);
                     }}
-                    className="flex items-center space-x-2 px-2 py-1.5 rounded text-slate-200 hover:bg-cyan-950/60 cursor-pointer"
+                    className="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-200 cursor-pointer transition-colors"
                   >
                     <FileText className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Open {d.filename}</span>

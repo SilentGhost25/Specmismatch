@@ -2,18 +2,24 @@
 
 @layer base {
   :root {
-    --bg-deep-obsidian: #070A14;
-    --bg-canvas-slate: #0D1322;
-    --surface-card: #131B2E;
-    --border-blueprint: #1E293B;
-    --cyan-drafting: #00D2EE;
-    --red-conflict: #EF4444;
-    --amber-warning: #F59E0B;
-    --emerald-verified: #10B981;
+    --bg-deep-obsidian: #03050a;
+    --bg-canvas-slate: #060a14;
+    --surface-card: #0c1427;
+    --border-blueprint: #1e293b;
+    --cyan-drafting: #00d2ee;
+    --cyan-glow: rgba(0, 210, 238, 0.35);
+    --red-conflict: #ef4444;
+    --amber-warning: #f59e0b;
+    --emerald-verified: #10b981;
   }
 
   body {
     font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-deep-obsidian);
+    color: #f8fafc;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   code, kbd, samp, pre {
@@ -21,13 +27,208 @@
   }
 }
 
+/* =========================================================================
+   DESIGNER STUDIO BACKGROUND THEME
+   Engineered architectural canvas with CAD precision grid & atmospheric aurora
+   ========================================================================= */
+
+.designer-canvas-base {
+  background: radial-gradient(130% 90% at 50% -10%, #0d162a 0%, #060a15 48%, #020409 100%);
+}
+
+.designer-grid-vignette {
+  background-image: radial-gradient(rgba(0, 210, 238, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, black 25%, transparent 85%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, black 25%, transparent 85%);
+}
+
+.designer-noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+}
+
 /* 28px Isometric Blueprint Grid Background */
 .bg-blueprint-grid {
-  background-color: var(--bg-canvas-slate);
+  background-color: transparent;
   background-image: 
-    linear-gradient(rgba(0, 210, 238, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 210, 238, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(0, 210, 238, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 210, 238, 0.05) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+/* =========================================================================
+   AUTHENTIC SWIFTUI LIQUID GLASS UTILITIES
+   Translucent depth, specular refraction, surface sheen & ambient glow
+   ========================================================================= */
+
+.liquid-glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.015) 100%), rgba(10, 16, 32, 0.52);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 
+    0 20px 50px -10px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.liquid-glass-subtle {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%), rgba(14, 22, 42, 0.42);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 
+    0 6px 24px -2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.18);
+}
+
+.liquid-glass-elevated {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(8, 14, 28, 0.72);
+  backdrop-filter: blur(36px) saturate(220%);
+  -webkit-backdrop-filter: blur(36px) saturate(220%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 
+    0 30px 70px -15px rgba(0, 0, 0, 0.8),
+    0 0 35px rgba(0, 210, 238, 0.12),
+    inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.liquid-glass-interactive {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.liquid-glass-interactive:hover {
+  border-color: rgba(0, 210, 238, 0.45);
+  box-shadow: 
+    0 14px 40px -8px rgba(0, 210, 238, 0.22),
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+.liquid-glass-interactive:active {
+  transform: translateY(0);
+}
+
+/* Glass Segmented Controls (macOS/iOS inspired) */
+.glass-segmented {
+  background: rgba(5, 8, 17, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  padding: 3px;
+  box-shadow: 
+    inset 0 1.5px 2px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.glass-segmented-item {
+  border-radius: 9999px;
+  padding: 5px 14px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #94a3b8;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.glass-segmented-item:hover {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.05);
+}
+.glass-segmented-item.active {
+  background: linear-gradient(180deg, rgba(0, 210, 238, 0.22) 0%, rgba(2, 132, 199, 0.25) 100%);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 
+    0 2px 14px rgba(0, 210, 238, 0.3),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.3);
+  font-weight: 700;
+}
+
+/* Glass Buttons */
+.glass-btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 27, 49, 0.6);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 3px 10px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+  transition: all 0.18s ease-out;
+}
+.glass-btn:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(26, 40, 72, 0.75);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: 
+    0 6px 18px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.3);
+}
+.glass-btn:active {
+  transform: scale(0.98);
+}
+
+.glass-btn-primary {
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.9) 0%, rgba(2, 132, 199, 0.95) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(125, 211, 252, 0.6);
+  box-shadow: 
+    0 4px 20px rgba(2, 132, 199, 0.45),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-weight: 600;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-btn-primary:hover {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.95) 0%, rgba(14, 165, 233, 1) 100%);
+  border-color: rgba(186, 230, 253, 0.8);
+  box-shadow: 
+    0 6px 26px rgba(2, 132, 199, 0.6),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.6);
+  transform: translateY(-1px);
+}
+.glass-btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Glass Inputs & Selects */
+.glass-input {
+  background: rgba(5, 8, 17, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.5);
+  color: #f1f5f9;
+  transition: all 0.18s ease-out;
+}
+.glass-input:focus {
+  border-color: rgba(56, 189, 248, 0.7);
+  outline: none;
+  box-shadow: 
+    0 0 0 2px rgba(56, 189, 248, 0.25),
+    0 0 15px rgba(56, 189, 248, 0.15),
+    inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Glass Status Badges */
+.glass-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-width: 1px;
 }
 
 /* High-contrast unobtrusive technical scrollbars */
@@ -36,12 +237,13 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #070A14;
+  background: rgba(3, 7, 18, 0.4);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
-  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #00D2EE;
+  background: rgba(0, 210, 238, 0.6);
 }

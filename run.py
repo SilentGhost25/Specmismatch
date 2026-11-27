@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -71,19 +72,37 @@ def kill_process_tree(proc: subprocess.Popen | None) -> None:
             pass
 
 
+def get_free_port(start_port: int) -> int:
+    """Find the next available TCP port starting from start_port."""
+    port = start_port
+    while port < 65535:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                s.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                port += 1
+    raise RuntimeError("No available TCP port found")
+
+
 def main() -> int:
     # Enable ANSI escape sequences on Windows console
     if sys.platform == "win32":
         os.system("")
 
+    backend_port = int(os.environ.get("BACKEND_PORT", get_free_port(8000)))
+    frontend_port = int(os.environ.get("VITE_PORT", get_free_port(backend_port + 1 if backend_port >= 5173 else 5173)))
+
     print(f"\n{BOLD}{CYAN}======================================================================{RESET}")
-    print(f"{BOLD}{GREEN} ConstructGraph Pro - Unified Dual Runner{RESET}")
+    print(f"{BOLD}{GREEN} ConstructGraph Pro - Unified Dual Runner (Dynamic Ports){RESET}")
+    print(f"{MAGENTA}  ✦ UI Engine:  SwiftUI Liquid Glass & Radix UI Design Tokens{RESET}")
+    print(f"{MAGENTA}  ✦ Features:   2D-to-3D Twin · Material Substitution · RFI Studio{RESET}")
     print(f"{BOLD}{CYAN}======================================================================{RESET}")
     print(f" Root Directory:     {ROOT_DIR}")
     print(f" Python Interpreter: {VENV_PYTHON}")
-    print(f" Backend Endpoint:   {BOLD}http://localhost:8000{RESET}")
-    print(f" OpenAPI Docs:       {BOLD}http://localhost:8000/docs{RESET}")
-    print(f" Frontend UI:        {BOLD}http://localhost:5173{RESET}")
+    print(f" Backend Endpoint:   {BOLD}http://localhost:{backend_port}{RESET}")
+    print(f" OpenAPI Docs:       {BOLD}http://localhost:{backend_port}/docs{RESET}")
+    print(f" Frontend UI:        {BOLD}{CYAN}http://localhost:{frontend_port}{RESET}")
     print(f"{BOLD}{CYAN}======================================================================{RESET}")
     print(f"{YELLOW}Press Ctrl+C to terminate both servers cleanly.{RESET}\n")
 
@@ -92,6 +111,10 @@ def main() -> int:
         print(f"{YELLOW}[WARN] frontend/node_modules not found. Running npm install...{RESET}")
         subprocess.run(["npm", "install"], cwd=str(FRONTEND_DIR), shell=True, check=True)
 
+    if not (FRONTEND_DIR / "dist").exists():
+        print(f"{CYAN}[BUILD] Compiling modern Liquid Glass & Radix UI frontend assets...{RESET}")
+        subprocess.run(["npm", "run", "build"], cwd=str(FRONTEND_DIR), shell=True, check=True)
+
     # 1. Start FastAPI Backend
     backend_cmd = [
         str(VENV_PYTHON),
@@ -99,10 +122,9 @@ def main() -> int:
         "uvicorn",
         "specmismatch.api.app:app",
         "--host",
-        "0.0.0.0",
+        "127.0.0.1",
         "--port",
-        "8000",
-        "--reload",
+        str(backend_port),
     ]
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT_DIR / "src")
@@ -118,7 +140,11 @@ def main() -> int:
     )
 
     # 2. Start Vite Frontend
-    frontend_cmd = ["npm", "run", "dev", "--", "--host"]
+    frontend_cmd = ["npm", "run", "dev", "--", "--host", "127.0.0.1", "--port", str(frontend_port)]
+    f_env = os.environ.copy()
+    f_env["VITE_PORT"] = str(frontend_port)
+    f_env["VITE_BACKEND_PORT"] = str(backend_port)
+
     frontend_proc = subprocess.Popen(
         frontend_cmd,
         cwd=str(FRONTEND_DIR),
@@ -127,6 +153,7 @@ def main() -> int:
         text=True,
         bufsize=1,
         shell=True,
+        env=f_env,
     )
 
     # Launch daemon logging threads
@@ -138,6 +165,17 @@ def main() -> int:
     )
     t_back.start()
     t_front.start()
+
+    # Automatically open default web browser at the frontend address
+    def open_browser_delayed(url: str):
+        time.sleep(2.0)
+        import webbrowser
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+
+    threading.Thread(target=open_browser_delayed, args=(f"http://localhost:{frontend_port}",), daemon=True).start()
 
     def shutdown(signum=None, frame=None):
         print(f"\n{BOLD}{YELLOW}[SHUTDOWN] Terminating servers cleanly...{RESET}")

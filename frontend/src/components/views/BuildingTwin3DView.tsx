@@ -423,16 +423,16 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
       {/* =========================================================================
           TOP BANNER: Mode Switcher, Floor Selector, Exploded Slider
           ========================================================================= */}
-      <div className="h-14 liquid-glass border-b border-white/[0.08] px-4 flex items-center justify-between z-10 shrink-0 font-mono text-xs shadow-sm">
+      <div className="h-14 liquid-glass border-b border-white/[0.12] px-4 flex items-center justify-between z-10 shrink-0 font-mono text-xs shadow-md">
         {/* Left: Product Mode Pill Switcher */}
         <div className="flex items-center space-x-3">
-          <div className="glass-segmented flex items-center space-x-1 p-0.5">
+          <div className="glass-segmented flex items-center space-x-1 p-1">
             <button
               onClick={() => setMainMode('twin')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer ${
                 mainMode === 'twin'
-                  ? 'bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-cyan-500/30 to-blue-500/30 border border-cyan-400/60 text-white shadow-[0_2px_12px_rgba(0,210,238,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)]'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
               }`}
             >
               <Box className="w-3.5 h-3.5 text-cyan-400" />
@@ -441,10 +441,10 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
 
             <button
               onClick={() => setMainMode('revisions')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer ${
                 mainMode === 'revisions'
-                  ? 'bg-amber-500/25 border border-amber-400/50 text-amber-200 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-amber-500/30 to-orange-500/30 border border-amber-400/60 text-white shadow-[0_2px_12px_rgba(245,158,11,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)]'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
               }`}
             >
               <GitCompare className="w-3.5 h-3.5 text-amber-400" />
@@ -453,10 +453,10 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
 
             <button
               onClick={() => setMainMode('whatif')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer ${
                 mainMode === 'whatif'
-                  ? 'bg-purple-500/25 border border-purple-400/50 text-purple-200 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-purple-500/30 to-fuchsia-500/30 border border-purple-400/60 text-white shadow-[0_2px_12px_rgba(168,85,247,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)]'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
               }`}
             >
               <Sliders className="w-3.5 h-3.5 text-purple-400" />
@@ -468,7 +468,7 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
         {/* Center: Floor Isolator */}
         <div className="flex items-center space-x-2">
           <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Storey:</span>
-          <div className="flex items-center space-x-1 bg-black/40 border border-white/[0.08] p-1 rounded-xl">
+          <div className="flex items-center space-x-1 liquid-glass-subtle border border-white/[0.1] p-1 rounded-xl shadow-inner">
             {[
               { id: 'all' as const, label: 'All' },
               { id: 0 as const, label: 'L0 Ground' },
@@ -479,10 +479,10 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
               <button
                 key={f.id}
                 onClick={() => setSelectedFloor(f.id)}
-                className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer ${
                   selectedFloor === f.id
-                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 shadow-[0_0_8px_rgba(0,210,238,0.25)]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
                 }`}
               >
                 {f.label}
@@ -492,8 +492,9 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
         </div>
 
         {/* Right: Exploded View Slider & Findings Link */}
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2 bg-black/40 border border-white/[0.08] px-3 py-1.5 rounded-xl">
+        <div className="flex items-center space-x-3.5">
+          <div className="flex items-center space-x-2.5 liquid-glass-subtle border border-white/[0.1] px-3.5 py-1.5 rounded-xl shadow-sm">
+            <Layers className="w-3.5 h-3.5 text-cyan-400" />
             <span className="text-[10px] text-slate-300 font-bold whitespace-nowrap">Explode:</span>
             <input
               type="range"
@@ -502,10 +503,10 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
               step="0.05"
               value={explodeFactor}
               onChange={(e) => setExplodeFactor(parseFloat(e.target.value))}
-              className="w-20 accent-cyan-400 cursor-pointer"
+              className="w-24 accent-cyan-400 cursor-pointer"
               title="Drag to explode floors vertically"
             />
-            <span className="text-[10px] text-cyan-300 font-bold w-7 text-right">
+            <span className="text-[10px] text-cyan-300 font-bold font-mono w-8 text-right">
               {Math.round(explodeFactor * 100)}%
             </span>
           </div>
@@ -513,10 +514,10 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
           {onOpenFindings && (
             <button
               onClick={onOpenFindings}
-              className="glass-btn text-xs px-3 py-1.5 rounded-xl font-mono text-slate-300 hover:text-white flex items-center space-x-1.5"
+              className="glass-btn text-xs px-3.5 py-1.5 rounded-xl font-mono text-slate-200 hover:text-white flex items-center space-x-1.5 cursor-pointer shadow-sm"
             >
               <span>Findings Review</span>
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="w-3 h-3 text-cyan-400" />
             </button>
           )}
         </div>
@@ -619,27 +620,32 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
 
           {/* Whole-Building Commercial & BOQ Totals Card (Bottom-Right of Canvas) */}
           {model?.boq_totals && (
-            <div className="absolute top-4 right-4 liquid-glass-subtle rounded-2xl p-3 text-xs font-mono space-y-1.5 select-none shadow-xl border border-white/[0.08] max-w-xs">
-              <div className="text-[10px] text-slate-400 uppercase tracking-wider font-bold flex items-center justify-between">
-                <span>Building BOQ Takeoff</span>
-                <span className="text-emerald-400 font-bold">${Math.round(model.boq_totals.total_specified_cost_usd).toLocaleString()}</span>
+            <div className="absolute top-4 right-4 bento-card p-4 text-xs font-mono select-none shadow-2xl border border-white/[0.12] max-w-xs animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider font-bold flex items-center justify-between pb-2 border-b border-white/[0.08]">
+                <span className="flex items-center space-x-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+                  <span>Building BOQ Takeoff</span>
+                </span>
+                <span className="text-emerald-300 font-extrabold text-sm font-mono tracking-tight">
+                  ${Math.round(model.boq_totals.total_specified_cost_usd).toLocaleString()}
+                </span>
               </div>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-300">
-                <div>
-                  <span className="text-slate-400">Concrete: </span>
-                  <span className="font-bold text-white">{model.boq_totals.total_concrete_m3} m³</span>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px] text-slate-300 pt-2">
+                <div className="liquid-glass-subtle p-2 rounded-xl border border-white/[0.06]">
+                  <span className="text-slate-400 text-[10px] block uppercase">Concrete</span>
+                  <span className="font-bold text-white text-xs">{model.boq_totals.total_concrete_m3} m³</span>
                 </div>
-                <div>
-                  <span className="text-slate-400">Steel: </span>
-                  <span className="font-bold text-white">{model.boq_totals.total_rebar_tonnes} T</span>
+                <div className="liquid-glass-subtle p-2 rounded-xl border border-white/[0.06]">
+                  <span className="text-slate-400 text-[10px] block uppercase">Rebar Steel</span>
+                  <span className="font-bold text-white text-xs">{model.boq_totals.total_rebar_tonnes} T</span>
                 </div>
-                <div>
-                  <span className="text-slate-400">Carbon: </span>
-                  <span className="font-bold text-cyan-300">{Math.round(model.boq_totals.total_embodied_carbon_kg / 1000)} T CO₂e</span>
+                <div className="liquid-glass-subtle p-2 rounded-xl border border-white/[0.06]">
+                  <span className="text-slate-400 text-[10px] block uppercase">CO₂e Embodied</span>
+                  <span className="font-bold text-cyan-300 text-xs">{Math.round(model.boq_totals.total_embodied_carbon_kg / 1000)} T</span>
                 </div>
-                <div>
-                  <span className="text-slate-400">Exposure: </span>
-                  <span className="font-bold text-rose-400">${Math.round(model.boq_totals.estimated_rework_exposure_usd).toLocaleString()}</span>
+                <div className="liquid-glass-subtle p-2 rounded-xl border border-white/[0.06]">
+                  <span className="text-slate-400 text-[10px] block uppercase">Risk Exposure</span>
+                  <span className="font-bold text-rose-400 text-xs">${Math.round(model.boq_totals.estimated_rework_exposure_usd).toLocaleString()}</span>
                 </div>
               </div>
             </div>

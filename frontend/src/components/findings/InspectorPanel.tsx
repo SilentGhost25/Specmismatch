@@ -518,11 +518,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
       )}
 
       {/* Persistent Footer CTA */}
-      <div className="p-3 border-t border-white/[0.08] bg-black/40 backdrop-blur-md">
+      <div className="p-3 border-t border-white/[0.08] liquid-glass-subtle">
         <button
           onClick={onOpenRFI}
           disabled={!runId || findings.length === 0}
-          className="w-full py-2.5 glass-btn-primary rounded-xl font-mono font-bold text-xs flex items-center justify-center space-x-2 shadow-lg disabled:opacity-40"
+          className="w-full py-2.5 glass-btn-primary rounded-xl font-mono font-bold text-xs flex items-center justify-center space-x-2 shadow-lg disabled:opacity-40 cursor-pointer"
         >
           <FileText className="w-3.5 h-3.5" />
           <span>Draft Official AIA G716 RFI</span>

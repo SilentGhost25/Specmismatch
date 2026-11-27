@@ -84,7 +84,7 @@ export const SidebarNav: React.FC = () => {
       </div>
 
       {/* Upload Zone & Audit Trigger */}
-      <div className="p-3 border-t border-white/[0.08] bg-[#070b16]/70 backdrop-blur-md space-y-2">
+      <div className="p-3 border-t border-white/[0.08] liquid-glass-subtle space-y-2">
         <input
           type="file"
           ref={fileInputRef}
@@ -95,9 +95,9 @@ export const SidebarNav: React.FC = () => {
         />
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="w-full glass-btn text-xs py-2 px-3 rounded-xl flex items-center justify-center space-x-2 transition-all font-mono"
+          className="w-full glass-btn text-xs py-2 px-3 rounded-xl flex items-center justify-center space-x-2 transition-all font-mono cursor-pointer"
         >
-          <FolderPlus className="w-3.5 h-3.5 text-slate-400" />
+          <FolderPlus className="w-3.5 h-3.5 text-cyan-400" />
           <span>Upload Sheets (.pdf, .dxf)</span>
         </button>
 
@@ -105,7 +105,7 @@ export const SidebarNav: React.FC = () => {
           <button
             onClick={() => runAudit(runId)}
             disabled={isAuditing}
-            className="w-full glass-btn-primary text-xs py-2 px-3 rounded-xl flex items-center justify-center space-x-2 font-bold tracking-wide transition-all disabled:opacity-50"
+            className="w-full glass-btn-primary text-xs py-2.5 px-3 rounded-xl flex items-center justify-center space-x-2 font-bold tracking-wide transition-all disabled:opacity-50 cursor-pointer shadow-lg"
           >
             {isAuditing ? (
               <span className="animate-pulse flex items-center space-x-1.5">

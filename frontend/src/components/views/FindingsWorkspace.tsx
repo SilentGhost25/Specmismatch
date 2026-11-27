@@ -95,12 +95,12 @@ export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId,
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-transparent p-6 space-y-5 font-sans">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+    <div className="flex-1 overflow-y-auto bg-transparent p-6 space-y-6 font-sans">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] pb-4">
         <div>
-          <h1 className="text-lg font-bold text-white flex items-center space-x-2 tracking-tight">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.2)]">
-              <FileWarning className="w-4 h-4 text-amber-400" />
+          <h1 className="text-xl font-bold font-display text-white flex items-center space-x-3 tracking-tight">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500/25 to-rose-600/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shadow-[0_4px_16px_rgba(245,158,11,0.25),inset_0_1px_1px_rgba(255,255,255,0.4)]">
+              <FileWarning className="w-5 h-5 text-amber-400" />
             </div>
             <span>Findings & Human Review Workspace</span>
           </h1>
@@ -112,7 +112,7 @@ export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId,
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 liquid-glass rounded-2xl p-3.5 text-xs font-mono shadow-md">
+      <div className="flex flex-wrap items-center gap-3 bento-card p-4 text-xs font-mono shadow-md">
         <span className="flex items-center space-x-1.5 text-slate-300 font-semibold">
           <Filter className="w-3.5 h-3.5 text-cyan-400" />
           <span>Filter:</span>
@@ -120,7 +120,7 @@ export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId,
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="glass-input rounded-xl px-3 py-1.5 text-slate-200"
+          className="glass-input rounded-xl px-3.5 py-1.5 text-slate-200 cursor-pointer"
         >
           <option value="all">All Types ({findings.length})</option>
           {types.map((t) => (
@@ -133,7 +133,7 @@ export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId,
         <select
           value={stateFilter}
           onChange={(e) => setStateFilter(e.target.value)}
-          className="glass-input rounded-xl px-3 py-1.5 text-slate-200"
+          className="glass-input rounded-xl px-3.5 py-1.5 text-slate-200 cursor-pointer"
         >
           <option value="all">All Review States</option>
           <option value="needs_human_review">Needs Human Review</option>
@@ -144,55 +144,62 @@ export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId,
           <option value="resolved">Resolved</option>
         </select>
 
-        <span className="ml-auto text-slate-400 font-mono text-[11px]">Showing {filtered.length} findings</span>
+        <span className="ml-auto text-slate-400 font-mono text-[11px] font-semibold bg-black/40 px-3 py-1 rounded-full border border-white/[0.08]">
+          Showing {filtered.length} {filtered.length === 1 ? 'finding' : 'findings'}
+        </span>
       </div>
 
       {/* Table */}
       {loading ? (
-        <div className="p-10 text-center text-xs font-mono text-slate-400">Loading findings...</div>
+        <div className="p-12 text-center text-xs font-mono text-cyan-300 flex items-center justify-center space-x-2">
+          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+          <span>Loading verified specification findings...</span>
+        </div>
       ) : filtered.length === 0 ? (
-        <div className="liquid-glass-subtle border border-dashed border-white/10 rounded-2xl p-12 text-center text-xs text-slate-500 font-mono">
+        <div className="bento-card border border-dashed border-white/10 p-14 text-center text-xs text-slate-400 font-mono">
           No findings match the current filter.
         </div>
       ) : (
-        <div className="liquid-glass rounded-2xl overflow-hidden shadow-lg border border-white/[0.08]">
+        <div className="liquid-glass rounded-2xl overflow-hidden shadow-2xl border border-white/[0.1]">
           <table className="w-full text-left text-xs">
-            <thead className="bg-black/40 backdrop-blur-md border-b border-white/[0.08] font-mono text-[10px] uppercase text-slate-400">
+            <thead className="bg-black/50 backdrop-blur-md border-b border-white/[0.08] font-mono text-[10px] uppercase text-slate-400 tracking-wider">
               <tr>
-                <th className="p-3.5">Type</th>
-                <th className="p-3.5">Subject</th>
-                <th className="p-3.5">Message</th>
-                <th className="p-3.5">Confidence</th>
-                <th className="p-3.5">Review State</th>
-                <th className="p-3.5 text-right">Actions</th>
+                <th className="p-4">Type</th>
+                <th className="p-4">Subject</th>
+                <th className="p-4">Message</th>
+                <th className="p-4">Confidence</th>
+                <th className="p-4">Review State</th>
+                <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.04]">
+            <tbody className="divide-y divide-white/[0.05]">
               {filtered.map((f) => {
                 const st = f.review_state ?? 'needs_human_review';
                 return (
                   <tr
                     key={f.finding_id}
                     onClick={() => setSelected(f)}
-                    className={`cursor-pointer hover:bg-white/[0.04] transition-colors ${
-                      selected?.finding_id === f.finding_id ? 'bg-cyan-500/15' : ''
+                    className={`cursor-pointer hover:bg-white/[0.06] transition-colors ${
+                      selected?.finding_id === f.finding_id
+                        ? 'bg-gradient-to-r from-cyan-500/20 via-sky-500/10 to-transparent border-l-2 border-l-cyan-400'
+                        : ''
                     }`}
                   >
-                    <td className="p-3.5 font-mono text-[11px] text-cyan-300">{f.type}</td>
-                    <td className="p-3.5 font-mono font-semibold text-white">{f.subject}</td>
-                    <td className="p-3.5 text-slate-300 max-w-md truncate">{f.message}</td>
-                    <td className="p-3.5 font-mono">
+                    <td className="p-4 font-mono text-[11px] text-cyan-300 font-bold">{f.type}</td>
+                    <td className="p-4 font-mono font-semibold text-white">{f.subject}</td>
+                    <td className="p-4 text-slate-300 max-w-md truncate">{f.message}</td>
+                    <td className="p-4 font-mono">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] border font-bold ${
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] border font-bold ${
                           f.low_confidence
-                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                            : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.2)]'
+                            : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-[0_0_8px_rgba(16,185,129,0.2)]'
                         }`}
                       >
                         {f.low_confidence ? 'LOW' : 'HIGH'}
                       </span>
                     </td>
-                    <td className="p-3.5 font-mono">
+                    <td className="p-4 font-mono">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[10px] border uppercase font-bold ${
                           STATE_BADGE[st] ?? STATE_BADGE.needs_human_review
@@ -201,25 +208,25 @@ export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId,
                         {st.replace(/_/g, ' ')}
                       </span>
                     </td>
-                    <td className="p-3.5 text-right space-x-1.5" onClick={(e) => e.stopPropagation()}>
+                    <td className="p-4 text-right space-x-1.5" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={() => void handleReview(f.finding_id, 'confirmed')}
                         title="Confirm finding"
-                        className="p-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition-colors"
+                        className="p-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 transition-colors cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => void handleReview(f.finding_id, 'needs_clarification')}
                         title="Needs clarification"
-                        className="p-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 transition-colors"
+                        className="p-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 text-purple-300 border border-purple-500/40 transition-colors cursor-pointer"
                       >
                         <HelpCircle className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => void handleReview(f.finding_id, 'dismissed')}
                         title="Dismiss finding"
-                        className="p-1.5 rounded-lg glass-btn hover:text-white"
+                        className="p-2 rounded-xl glass-btn hover:text-white cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -234,17 +241,22 @@ export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId,
 
       {/* Selected Finding Review Panel */}
       {selected && (
-        <div className="liquid-glass-elevated border-cyan-400/40 rounded-2xl p-5 space-y-3.5 shadow-xl animate-in fade-in">
-          <div className="flex items-center justify-between">
+        <div className="bento-card border-cyan-400/50 p-6 space-y-4 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
             <div>
-              <h3 className="text-sm font-bold text-white font-mono">{selected.subject}</h3>
-              <p className="text-xs text-slate-300 mt-0.5">{selected.message}</p>
+              <div className="flex items-center space-x-2">
+                <span className="glass-badge bg-cyan-500/20 border-cyan-400/40 text-cyan-300">
+                  {selected.type.toUpperCase()}
+                </span>
+                <h3 className="text-sm font-bold text-white font-mono">{selected.subject}</h3>
+              </div>
+              <p className="text-xs text-slate-300 mt-1 leading-relaxed">{selected.message}</p>
             </div>
             <button
               onClick={() => void handleDraftRfi(selected)}
-              className="bg-amber-500/20 border border-amber-500/40 text-amber-200 hover:bg-amber-500/30 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all"
+              className="bg-amber-500/20 border border-amber-500/40 text-amber-200 hover:bg-amber-500/30 text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-lg"
             >
-              Draft RFI
+              Draft Formal RFI
             </button>
           </div>
           <div className="flex flex-wrap gap-2.5 items-center">

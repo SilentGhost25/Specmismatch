@@ -301,39 +301,59 @@ export const BlueprintCanvas: React.FC = () => {
 
           {/* Explainability Lens Layer Bar (Top Right of Canvas) */}
           {runId && (
-            <div className="absolute top-4 right-4 z-20 flex flex-wrap gap-1 bg-[#070A14]/90 backdrop-blur border border-slate-800 rounded p-1.5 shadow-xl text-[10px] font-mono">
-              <span className="text-slate-500 px-1 flex items-center space-x-1">
-                <Layers className="w-3 h-3 text-cyan-400" />
+            <div className="absolute top-4 right-4 z-20 flex flex-wrap items-center gap-1.5 liquid-glass-elevated border border-white/[0.12] rounded-2xl p-2 shadow-2xl text-[10px] font-mono">
+              <span className="text-slate-400 px-1.5 flex items-center space-x-1 font-bold">
+                <Layers className="w-3.5 h-3.5 text-cyan-400" />
                 <span>AI Lens:</span>
               </span>
               <button
                 onClick={() => toggleLayer('mismatches')}
-                className={`px-2 py-0.5 rounded border ${layers.mismatches ? 'bg-rose-950/70 border-rose-500 text-rose-200' : 'border-slate-700 text-slate-500'}`}
+                className={`px-2.5 py-1 rounded-xl border transition-all cursor-pointer font-bold ${
+                  layers.mismatches
+                    ? 'bg-rose-500/25 border-rose-500/50 text-rose-200 shadow-[0_0_8px_rgba(244,63,94,0.3)]'
+                    : 'border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.05]'
+                }`}
               >
                 Mismatches ({findings.length})
               </button>
               <button
                 onClick={() => toggleLayer('verified')}
-                className={`px-2 py-0.5 rounded border ${layers.verified ? 'bg-emerald-950/70 border-emerald-500 text-emerald-200' : 'border-slate-700 text-slate-500'}`}
+                className={`px-2.5 py-1 rounded-xl border transition-all cursor-pointer font-bold ${
+                  layers.verified
+                    ? 'bg-emerald-500/25 border-emerald-500/50 text-emerald-200 shadow-[0_0_8px_rgba(16,185,129,0.3)]'
+                    : 'border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.05]'
+                }`}
               >
                 Verified ({verifiedComps.length})
               </button>
               <button
                 onClick={() => toggleLayer('unsure')}
-                className={`px-2 py-0.5 rounded border ${layers.unsure ? 'bg-amber-950/70 border-amber-500 text-amber-200' : 'border-slate-700 text-slate-500'}`}
+                className={`px-2.5 py-1 rounded-xl border transition-all cursor-pointer font-bold ${
+                  layers.unsure
+                    ? 'bg-amber-500/25 border-amber-500/50 text-amber-200 shadow-[0_0_8px_rgba(245,158,11,0.3)]'
+                    : 'border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.05]'
+                }`}
               >
                 Unsure ({ledgerCounts['unsure_abstained'] ?? 0})
               </button>
               <button
                 onClick={() => toggleLayer('excluded')}
-                className={`px-2 py-0.5 rounded border ${layers.excluded ? 'bg-slate-800 border-slate-500 text-slate-200' : 'border-slate-700 text-slate-500'}`}
+                className={`px-2.5 py-1 rounded-xl border transition-all cursor-pointer font-bold ${
+                  layers.excluded
+                    ? 'bg-slate-700/60 border-slate-500 text-slate-200 shadow-sm'
+                    : 'border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.05]'
+                }`}
                 title="Show why distractors (L=...), boilerplate, and headers were skipped"
               >
                 Excluded ({ledgerCounts['intentionally_excluded'] ?? 0})
               </button>
               <button
                 onClick={() => toggleLayer('loops')}
-                className={`px-2 py-0.5 rounded border ${layers.loops ? 'bg-purple-950/70 border-purple-500 text-purple-200' : 'border-slate-700 text-slate-500'}`}
+                className={`px-2.5 py-1 rounded-xl border transition-all cursor-pointer font-bold ${
+                  layers.loops
+                    ? 'bg-purple-500/25 border-purple-500/50 text-purple-200 shadow-[0_0_8px_rgba(168,85,247,0.3)]'
+                    : 'border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.05]'
+                }`}
               >
                 Loops ({docLoops.length})
               </button>
@@ -342,15 +362,15 @@ export const BlueprintCanvas: React.FC = () => {
 
           {/* Split-Screen Cross-Sheet or Before/After Comparison Mode */}
           {splitMode !== 'none' && sheetUrl ? (
-            <div className="w-full h-full grid grid-cols-2 gap-3 p-4 pt-16 overflow-auto relative">
-              <div className="bg-[#070A14] border border-slate-700 rounded-lg p-3 flex flex-col">
-                <div className="flex items-center justify-between text-xs font-mono mb-2">
+            <div className="w-full h-full grid grid-cols-2 gap-4 p-4 pt-16 overflow-auto relative">
+              <div className="liquid-glass-elevated border border-white/[0.12] rounded-2xl p-4 flex flex-col shadow-2xl">
+                <div className="flex items-center justify-between text-xs font-mono mb-2.5">
                   <span className="text-cyan-300 font-bold">
                     {splitMode === 'before_after' ? `BEFORE (Immutable Original): ${lastFixResult?.original_doc_id}` : `LEFT VIEW: ${activeDocId}`}
                   </span>
-                  <span className="text-[10px] text-slate-500">Original SHA-256 Locked</span>
+                  <span className="text-[10px] text-slate-400 font-semibold bg-black/40 px-2 py-0.5 rounded-full border border-white/[0.08]">Original SHA-256 Locked</span>
                 </div>
-                <div className="relative bg-white rounded overflow-hidden border border-slate-600 flex-1 flex items-center justify-center">
+                <div className="relative bg-white rounded-xl overflow-hidden border border-slate-600 flex-1 flex items-center justify-center shadow-inner">
                   <img
                     src={
                       splitMode === 'before_after' && lastFixResult
@@ -363,8 +383,8 @@ export const BlueprintCanvas: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-[#070A14] border border-emerald-700/60 rounded-lg p-3 flex flex-col">
-                <div className="flex items-center justify-between text-xs font-mono mb-2">
+              <div className="liquid-glass-elevated border border-emerald-500/40 rounded-2xl p-4 flex flex-col shadow-2xl">
+                <div className="flex items-center justify-between text-xs font-mono mb-2.5">
                   <span className="text-emerald-300 font-bold">
                     {splitMode === 'before_after' && lastFixResult
                       ? `AFTER (Proposed Redraw + Rev Cloud): ${lastFixResult.patched_doc_id}`
@@ -372,7 +392,7 @@ export const BlueprintCanvas: React.FC = () => {
                   </span>
                   <div className="flex items-center space-x-2">
                     {splitMode === 'before_after' && lastFixResult && (
-                      <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-600 font-bold">
+                      <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/40 font-bold">
                         {lastFixResult.closed_loop_verification.after_findings_count} Residual · Verified
                       </span>
                     )}
@@ -382,14 +402,14 @@ export const BlueprintCanvas: React.FC = () => {
                           setSplitMode('none');
                           setLastFixResult(null);
                         }}
-                        className="text-[10px] bg-rose-950/80 hover:bg-rose-900 text-rose-200 px-2 py-0.5 rounded border border-rose-700 font-bold"
+                        className="text-[10px] bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 px-2.5 py-0.5 rounded-full border border-rose-500/40 font-bold cursor-pointer transition-colors"
                       >
                         ✕ Exit Auto-Fix (Esc)
                       </button>
                     )}
                   </div>
                 </div>
-                <div className="relative bg-white rounded overflow-hidden border border-slate-600 flex-1 flex items-center justify-center">
+                <div className="relative bg-white rounded-xl overflow-hidden border border-slate-600 flex-1 flex items-center justify-center shadow-inner">
                   {partnerSheetUrl ? (
                     <img src={partnerSheetUrl} alt="Partner or Fixed Sheet" className="w-full h-auto object-contain" />
                   ) : (

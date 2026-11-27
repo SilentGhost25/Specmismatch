@@ -107,18 +107,21 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
   const isCurrentModeInLabs = labModes.some((l) => l.id === viewMode);
 
   return (
-    <header className="h-14 liquid-glass border-b border-white/[0.1] px-4 flex items-center justify-between z-30 select-none shrink-0 relative">
+    <header className="h-14 liquid-glass border-b border-white/[0.12] px-4 flex items-center justify-between z-30 select-none shrink-0 relative shadow-2xl">
       {/* 1. Left: Brand & Project Context */}
       <div className="flex items-center space-x-3 min-w-0">
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400/30 to-blue-600/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300 font-bold text-xs tracking-wider shrink-0 shadow-[0_2px_12px_rgba(0,210,238,0.25),inset_0_1px_1px_rgba(255,255,255,0.4)]">
-          SM
+        <div className="relative group cursor-pointer">
+          <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-cyan-400/30 via-sky-500/20 to-indigo-600/25 border border-cyan-400/50 flex items-center justify-center text-cyan-200 font-extrabold text-xs tracking-wider shrink-0 shadow-[0_2px_14px_rgba(0,210,238,0.3),inset_0_1px_1px_rgba(255,255,255,0.45)] transition-all duration-200 group-hover:scale-105 group-hover:border-cyan-300">
+            <span className="font-display">SM</span>
+          </div>
+          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(0,210,238,0.8)]" />
         </div>
         <div className="min-w-0">
           <div className="flex items-center space-x-2">
-            <span className="font-semibold text-sm tracking-wide text-white whitespace-nowrap">
+            <span className="font-display font-bold text-sm tracking-wide text-white whitespace-nowrap">
               SpecMismatch
             </span>
-            <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+            <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-extrabold bg-cyan-400/15 text-cyan-300 border border-cyan-400/35 shadow-[0_0_8px_rgba(0,210,238,0.2)]">
               PRO
             </span>
             {activeBenchmarkType && (
@@ -127,7 +130,7 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
               </span>
             )}
           </div>
-          <p className="text-[10px] text-slate-400 font-mono truncate max-w-[200px]">
+          <p className="text-[10px] text-slate-400 font-mono truncate max-w-[220px]">
             {activeBenchmarkName || health?.project_id || 'Building Intelligence Twin'}
           </p>
         </div>
@@ -142,10 +145,10 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
               <button
                 key={item.id}
                 onClick={() => setViewMode(item.id)}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-mono transition-all duration-200 ${
+                className={`flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-cyan-500/25 to-blue-500/25 text-white font-bold border border-cyan-400/50 shadow-[0_2px_12px_rgba(0,210,238,0.25),inset_0_1px_1px_rgba(255,255,255,0.3)]'
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.06] border border-transparent'
+                    ? 'bg-gradient-to-r from-cyan-500/30 via-sky-500/25 to-blue-600/30 text-white font-bold border border-cyan-400/60 shadow-[0_2px_14px_rgba(0,210,238,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)]'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.08] border border-transparent'
                 }`}
               >
                 <span className={isActive ? 'text-cyan-300' : 'text-slate-400'}>{item.icon}</span>
@@ -158,10 +161,10 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
           <div className="relative" ref={labsRef}>
             <button
               onClick={() => setLabsOpen(!labsOpen)}
-              className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-full text-xs font-mono transition-all duration-200 ${
+              className={`flex items-center space-x-1 px-3 py-1.5 rounded-full text-xs font-mono transition-all duration-200 cursor-pointer ${
                 isCurrentModeInLabs
-                  ? 'bg-cyan-500/20 text-cyan-200 font-bold border border-cyan-400/40 shadow-sm'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
+                  ? 'bg-cyan-500/25 text-cyan-200 font-bold border border-cyan-400/50 shadow-sm'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.08] border border-transparent'
               }`}
             >
               <span>Labs</span>
@@ -177,10 +180,10 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
                       setViewMode(tool.id);
                       setLabsOpen(false);
                     }}
-                    className={`w-full text-left p-2.5 rounded-xl flex items-start space-x-2.5 transition-colors ${
+                    className={`w-full text-left p-2.5 rounded-xl flex items-start space-x-2.5 transition-colors cursor-pointer ${
                       viewMode === tool.id
-                        ? 'bg-cyan-500/15 text-cyan-200 font-bold border border-cyan-400/30'
-                        : 'hover:bg-white/[0.06] text-slate-300'
+                        ? 'bg-cyan-500/20 text-cyan-200 font-bold border border-cyan-400/40 shadow-sm'
+                        : 'hover:bg-white/[0.07] text-slate-300'
                     }`}
                   >
                     <div className="mt-0.5">{tool.icon}</div>
@@ -199,21 +202,23 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
       {/* 3. Right: Glass Integrity Capsule + Scenarios + AI Key Settings */}
       <div className="flex items-center space-x-2.5">
         {/* Compact Health Capsule */}
-        <div className="liquid-glass-subtle rounded-xl px-3 py-1 flex items-center space-x-2 text-[11px] font-mono shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
-          <ShieldCheck
-            className={`w-3.5 h-3.5 transition-colors ${
-              liveScore >= 90 ? 'text-emerald-400' : 'text-rose-400'
-            }`}
-          />
-          <span className="font-bold text-white tracking-tight">{liveScore}%</span>
-          <span className="text-white/10">|</span>
-          <span className={`flex items-center space-x-1 ${conflictCount > 0 ? 'text-rose-400 font-bold' : 'text-slate-400'}`}>
-            {conflictCount > 0 && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 inline-block animate-pulse" />}
+        <div className="liquid-glass-subtle rounded-xl px-3 py-1.5 flex items-center space-x-2.5 text-[11px] font-mono shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] border border-white/[0.1]">
+          <div className="flex items-center space-x-1.5">
+            <ShieldCheck
+              className={`w-3.5 h-3.5 transition-colors ${
+                liveScore >= 90 ? 'text-emerald-400' : 'text-rose-400'
+              }`}
+            />
+            <span className="font-bold text-white tracking-tight">{liveScore}%</span>
+          </div>
+          <span className="text-white/15">|</span>
+          <span className={`flex items-center space-x-1.5 ${conflictCount > 0 ? 'text-rose-300 font-bold' : 'text-slate-400'}`}>
+            {conflictCount > 0 && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 inline-block animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.8)]" />}
             <span>{conflictCount} Mismatches</span>
           </span>
-          <span className="text-white/10">|</span>
-          <span className="text-emerald-300 font-bold flex items-center">
-            <DollarSign className="w-3 h-3" />
+          <span className="text-white/15">|</span>
+          <span className="text-emerald-300 font-bold flex items-center space-x-0.5">
+            <DollarSign className="w-3 h-3 text-emerald-400" />
             <span>{Math.round(exposureUsd).toLocaleString()}</span>
           </span>
         </div>

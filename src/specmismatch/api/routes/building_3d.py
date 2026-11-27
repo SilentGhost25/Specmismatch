@@ -33,7 +33,7 @@ from ...core.building_3d import (
 
 router = APIRouter(prefix="/api/projects", tags=["3d_building"])
 
-DATA_DIR = Path(os.environ.get("SPECMISMATCH_DATA_DIR", Path(__file__).resolve().parents[5] / "data"))
+DATA_DIR = Path(os.environ.get("SPECMISMATCH_DATA_DIR", Path(__file__).resolve().parents[4] / "data"))
 
 
 class SubstitutionRequest(BaseModel):
@@ -49,13 +49,38 @@ class WhatIfRequest(BaseModel):
     proposed_width_mm: float | None = None
 
 
-def _load_run_findings(project_id: str, run_id: str) -> list[dict]:
+def _find_run_dir(project_id: str, run_id: str) -> Path | None:
+    """Resolve run directory across project storage and benchmark run pools."""
+    candidates = [
+        DATA_DIR / "projects" / project_id / "runs" / run_id,
+        DATA_DIR / "runs" / run_id,
+        DATA_DIR / "runs" / project_id,
+    ]
+    for c in candidates:
+        if c.exists() and (c / "facts.json").exists():
+            return c
+    # Try PS.run_path if project_store has it
     try:
         rdir = PS.run_path(DATA_DIR, project_id, run_id)
-        fpath = rdir / "findings.json"
-        if fpath.exists():
-            data = json.loads(fpath.read_text(encoding="utf-8"))
-            return data if isinstance(data, list) else data.get("findings", [])
+        if rdir.exists():
+            return rdir
+    except Exception:
+        pass
+    # Secondary check: any candidate folder that exists
+    for c in candidates:
+        if c.exists():
+            return c
+    return None
+
+
+def _load_run_findings(project_id: str, run_id: str) -> list[dict]:
+    try:
+        rdir = _find_run_dir(project_id, run_id)
+        if rdir:
+            fpath = rdir / "findings.json"
+            if fpath.exists():
+                data = json.loads(fpath.read_text(encoding="utf-8"))
+                return data if isinstance(data, list) else data.get("findings", [])
     except Exception:
         pass
     return []
@@ -63,11 +88,12 @@ def _load_run_findings(project_id: str, run_id: str) -> list[dict]:
 
 def _load_run_facts(project_id: str, run_id: str) -> list[dict]:
     try:
-        rdir = PS.run_path(DATA_DIR, project_id, run_id)
-        fpath = rdir / "facts.json"
-        if fpath.exists():
-            data = json.loads(fpath.read_text(encoding="utf-8"))
-            return data if isinstance(data, list) else data.get("facts", [])
+        rdir = _find_run_dir(project_id, run_id)
+        if rdir:
+            fpath = rdir / "facts.json"
+            if fpath.exists():
+                data = json.loads(fpath.read_text(encoding="utf-8"))
+                return data if isinstance(data, list) else data.get("facts", [])
     except Exception:
         pass
     return []

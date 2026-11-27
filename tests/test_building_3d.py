@@ -146,3 +146,71 @@ def test_3d_api_endpoints():
     sdata = res_sub.json()
     assert sdata["specified_material"] == "M30"
     assert sdata["proposed_material"] == "M25"
+
+
+def test_dynamic_twin_changes_shape_by_run_and_file():
+    """Verify that different files and runs produce distinct 3D models with different shapes and components."""
+    client = TestClient(app)
+
+    # Run 1: 00055c6ec3f5 (6 beams: B01-B06 with defect on B05)
+    res_00055 = client.get("/api/projects/00055c6ec3f5/runs/00055c6ec3f5/3d/model")
+    assert res_00055.status_code == 200
+    m_00055 = res_00055.json()
+
+    # Run 2: 04c4f57a6aab (30 beams: B01-B30 with multiple findings)
+    res_04c4 = client.get("/api/projects/04c4f57a6aab/runs/04c4f57a6aab/3d/model")
+    assert res_04c4.status_code == 200
+    m_04c4 = res_04c4.json()
+
+    # Verify that the two models have different shapes, dimensions, and component counts
+    assert len(m_00055["components"]) != len(m_04c4["components"])
+    assert m_00055["total_area_sqm"] != m_04c4["total_area_sqm"]
+    assert m_00055["boq_totals"]["total_concrete_m3"] != m_04c4["boq_totals"]["total_concrete_m3"]
+
+    # Run 2 has 30 beams, so its component count is substantially larger
+    assert len(m_04c4["components"]) > len(m_00055["components"])
+
+    # Run 1 has a defect on B05
+    b05_comp = next((c for c in m_00055["components"] if c["id"] == "B05"), None)
+    assert b05_comp is not None
+    assert b05_comp["has_defect"] is True
+    assert "B05" in b05_comp["defect_summary"]
+
+    # Verify building name reflects dynamic extracted components
+    assert "Dynamic Twin" in m_00055["building_name"]
+    assert "Dynamic Twin" in m_04c4["building_name"]
+
+
+def test_dynamic_twin_custom_extracted_geometry():
+    """Test procedural geometry generation from custom fact coordinates."""
+    custom_facts = [
+        {"component_id": "B01", "prop": "width", "value": 300.0, "provenance": {"doc_id": "Plan.pdf", "doc_type": "drawing", "page": 1, "bbox": {"x1": 100, "y1": 100, "x2": 500, "y2": 150}}},
+        {"component_id": "B01", "prop": "depth", "value": 500.0, "provenance": {"doc_id": "Plan.pdf", "doc_type": "drawing", "page": 1, "bbox": {"x1": 100, "y1": 100, "x2": 500, "y2": 150}}},
+        {"component_id": "B02", "prop": "width", "value": 300.0, "provenance": {"doc_id": "Plan.pdf", "doc_type": "drawing", "page": 1, "bbox": {"x1": 600, "y1": 100, "x2": 1000, "y2": 150}}},
+        {"component_id": "B02", "prop": "depth", "value": 500.0, "provenance": {"doc_id": "Plan.pdf", "doc_type": "drawing", "page": 1, "bbox": {"x1": 600, "y1": 100, "x2": 1000, "y2": 150}}},
+        {"component_id": "B03", "prop": "width", "value": 300.0, "provenance": {"doc_id": "Plan.pdf", "doc_type": "drawing", "page": 1, "bbox": {"x1": 100, "y1": 500, "x2": 500, "y2": 550}}},
+        {"component_id": "B03", "prop": "depth", "value": 500.0, "provenance": {"doc_id": "Plan.pdf", "doc_type": "drawing", "page": 1, "bbox": {"x1": 100, "y1": 500, "x2": 500, "y2": 550}}},
+    ]
+    custom_findings = [
+        {"finding_id": "def-1", "type": "dimension_conflict", "subject": "B01:depth", "message": "B01 depth conflict detected"}
+    ]
+
+    model = build_building_3d_from_facts(
+        project_id="test-custom",
+        run_id="run-custom",
+        facts=custom_facts,
+        findings=custom_findings,
+    )
+
+    assert "Dynamic Twin" in model.building_name
+    assert model.defect_count == 1
+    b01 = next(c for c in model.components if c.id == "B01")
+    assert b01.has_defect is True
+    assert b01.height == 0.5  # 500mm converted to meters
+    assert b01.width > 0.3
+    # Check that columns and slabs were procedurally added
+    col_count = sum(1 for c in model.components if c.type == "column")
+    slab_count = sum(1 for c in model.components if c.type == "slab")
+    assert col_count > 0
+    assert slab_count > 0
+

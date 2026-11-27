@@ -30,6 +30,8 @@ FRONTEND_DIR = ROOT_DIR / "frontend"
 VENV_PYTHON = ROOT_DIR / ".venv" / "Scripts" / "python.exe"
 if not VENV_PYTHON.exists():
     VENV_PYTHON = ROOT_DIR / ".venv" / "bin" / "python"
+if not VENV_PYTHON.exists() and Path(r"C:\Python314\python.exe").exists():
+    VENV_PYTHON = Path(r"C:\Python314\python.exe")
 if not VENV_PYTHON.exists():
     VENV_PYTHON = Path(sys.executable)
 
@@ -94,9 +96,9 @@ def main() -> int:
     frontend_port = int(os.environ.get("VITE_PORT", get_free_port(backend_port + 1 if backend_port >= 5173 else 5173)))
 
     print(f"\n{BOLD}{CYAN}======================================================================{RESET}")
-    print(f"{BOLD}{GREEN} ConstructGraph Pro - Unified Dual Runner (Dynamic Ports){RESET}")
-    print(f"{MAGENTA}  ✦ UI Engine:  SwiftUI Liquid Glass & Radix UI Design Tokens{RESET}")
-    print(f"{MAGENTA}  ✦ Features:   2D-to-3D Twin · Material Substitution · RFI Studio{RESET}")
+    print(f"{BOLD}{GREEN} SpecMismatch / ConstructGraph Pro — Unified Dual Runner (Dynamic Ports){RESET}")
+    print(f"{MAGENTA}  ✦ UI Engine:  Industrial Precision Glass, Bento Cards & Design Tokens{RESET}")
+    print(f"{MAGENTA}  ✦ Features:   3D Twin · Revision Intelligence · What-If Simulator · RFI Studio{RESET}")
     print(f"{BOLD}{CYAN}======================================================================{RESET}")
     print(f" Root Directory:     {ROOT_DIR}")
     print(f" Python Interpreter: {VENV_PYTHON}")
@@ -112,7 +114,7 @@ def main() -> int:
         subprocess.run(["npm", "install"], cwd=str(FRONTEND_DIR), shell=True, check=True)
 
     if not (FRONTEND_DIR / "dist").exists():
-        print(f"{CYAN}[BUILD] Compiling modern Liquid Glass & Radix UI frontend assets...{RESET}")
+        print(f"{CYAN}[BUILD] Compiling modern Industrial Precision Glass & Radix UI frontend assets...{RESET}")
         subprocess.run(["npm", "run", "build"], cwd=str(FRONTEND_DIR), shell=True, check=True)
 
     # 1. Start FastAPI Backend
@@ -140,7 +142,10 @@ def main() -> int:
     )
 
     # 2. Start Vite Frontend
-    frontend_cmd = ["npm", "run", "dev", "--", "--host", "127.0.0.1", "--port", str(frontend_port)]
+    if sys.platform == "win32":
+        frontend_cmd = f"npm.cmd run dev -- --host 127.0.0.1 --port {frontend_port}"
+    else:
+        frontend_cmd = ["npm", "run", "dev", "--", "--host", "127.0.0.1", "--port", str(frontend_port)]
     f_env = os.environ.copy()
     f_env["VITE_PORT"] = str(frontend_port)
     f_env["VITE_BACKEND_PORT"] = str(backend_port)

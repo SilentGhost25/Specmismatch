@@ -13,6 +13,8 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PythonBin = "python"
 if (Test-Path "$ScriptDir\.venv\Scripts\python.exe") {
     $PythonBin = "$ScriptDir\.venv\Scripts\python.exe"
+} elseif (Test-Path "C:\Python314\python.exe") {
+    $PythonBin = "C:\Python314\python.exe"
 }
 
 # Run the unified dual runner

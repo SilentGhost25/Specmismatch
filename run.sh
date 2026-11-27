@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # SpecMismatch / ConstructGraph Pro — Dynamic Port Unified Application Runner
-# Modernized UI: SwiftUI Liquid Glass + Radix UI Design System + 3D Building Twin
+# Modernized UI: Industrial Precision Glass + Bento Cards + 3D Twin & Decision Simulator
 # ==============================================================================
 # Finds available dynamic ports for both Backend (FastAPI) and Frontend (Vite),
 # configures the proxy automatically, and launches both services in parallel.

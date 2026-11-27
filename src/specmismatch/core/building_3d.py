@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import math
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 # ---------------------------------------------------------------------------
@@ -203,6 +203,41 @@ class BuildingComponent3D(BaseModel):
     revision_change_summary: str = ""
     revision_affected_elements: list[str] = Field(default_factory=list)
 
+    @model_validator(mode="before")
+    @classmethod
+    def populate_material_visuals(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            mat_key = data.get("current_material") or data.get("specified_material") or "M30"
+            if mat_key in MATERIAL_CATALOG:
+                info = MATERIAL_CATALOG[mat_key]
+                if "material_category" not in data or data.get("material_category") == "concrete":
+                    data["material_category"] = info.get("category", "concrete")
+                if "material_id" not in data or data.get("material_id") == "M30":
+                    data["material_id"] = mat_key
+                if "material_visual" not in data:
+                    data["material_visual"] = info.get("visual", {"color": 0x94a3b8, "roughness": 0.85, "metalness": 0.05, "opacity": 0.95})
+            
+            # Category fallback visual
+            cat = data.get("material_category")
+            if cat and ("material_visual" not in data or (data.get("material_visual", {}).get("color") == 0x94a3b8 and cat != "concrete")):
+                if cat == "brick":
+                    data["material_visual"] = MATERIAL_CATALOG["Clay_Brick_Masonry"]["visual"]
+                    data["current_material"] = data.get("current_material") or "Clay_Brick_Masonry"
+                    data["specified_material"] = data.get("specified_material") or "Clay_Brick_Masonry"
+                elif cat == "steel":
+                    data["material_visual"] = MATERIAL_CATALOG["Structural_Steel_A992"]["visual"]
+                    data["current_material"] = data.get("current_material") or "Structural_Steel_A992"
+                    data["specified_material"] = data.get("specified_material") or "Structural_Steel_A992"
+                elif cat == "glass":
+                    data["material_visual"] = MATERIAL_CATALOG["Glass_Double_Glazed"]["visual"]
+                    data["current_material"] = data.get("current_material") or "Glass_Double_Glazed"
+                    data["specified_material"] = data.get("specified_material") or "Glass_Double_Glazed"
+                elif cat == "timber":
+                    data["material_visual"] = MATERIAL_CATALOG["Glulam_Timber"]["visual"]
+                    data["current_material"] = data.get("current_material") or "Glulam_Timber"
+                    data["specified_material"] = data.get("specified_material") or "Glulam_Timber"
+        return data
+
 
 class FloorMeta(BaseModel):
     level: int
@@ -385,7 +420,7 @@ def generate_multi_floor_building_3d(
             )
         )
 
-        # 2. Columns (8 per floor)
+        # 2. Columns (8 per floor: 4 exterior concrete, 4 interior structural steel)
         for col_suffix, cx, cz in col_grid:
             cid = f"COL-{lvl}{col_suffix}"
             col_findings = finding_map.get(cid, [])
@@ -395,7 +430,14 @@ def generate_multi_floor_building_3d(
             has_def = len(col_findings) > 0
             vol_col = round(0.45 * 3.0 * 0.45, 3)
             rebar_col = round(vol_col * 140.0, 1)  # 140 kg/m3 for tied columns
-            unit_rate = 130.0
+
+            is_steel_col = col_suffix in ("02", "03", "06", "07")
+            col_mat = "Structural_Steel_A992" if is_steel_col else "M30"
+            col_cat = "steel" if is_steel_col else "concrete"
+            col_label = f"Structural Steel Column {cid}" if is_steel_col else f"Heavy Reinforced Concrete Column {cid}"
+            col_clause = "Section 05 12 00 / AISC 360 Structural Steel" if is_steel_col else "Section 03 30 00 / IS 456 Cl. 3.1.2 Heavy Columns"
+            col_note = "W14x90 ASTM A992 Structural Column" if is_steel_col else "450mm x 450mm x 3000mm, 8-T25 vertical rebar"
+            unit_rate = 950.0 if is_steel_col else 130.0
 
             # Connected beams
             conns = [f"B{lvl}01", f"B{lvl}07"] if col_suffix in ("01", "02") else [f"B{lvl}02", f"B{lvl}08"]
@@ -409,7 +451,7 @@ def generate_multi_floor_building_3d(
                 BuildingComponent3D(
                     id=cid,
                     type="column",
-                    label=f"Heavy Structural Column {cid}",
+                    label=col_label,
                     x=cx,
                     y=by + 1.5,
                     z=cz,
@@ -418,22 +460,23 @@ def generate_multi_floor_building_3d(
                     depth=0.45,
                     floor_level=lvl,
                     floor_name=f_name,
-                    specified_material="M30",
-                    current_material="M30",
-                    dimensions_note="450mm x 450mm x 3000mm, 8-T25 vertical rebar",
+                    specified_material=col_mat,
+                    current_material=col_mat,
+                    material_category=col_cat,
+                    dimensions_note=col_note,
                     dimension_source=DimensionSource(
                         plan_2d=f"Drawing-S{101+lvl}.pdf Grid Intersections",
                         height_or_depth_source=f"Story Elevation S-{lvl}01 (3.2m Clear)",
                         is_assumed=False,
                     ),
-                    specification_clause="Section 03 30 00 / IS 456 Cl. 3.1.2 Heavy Columns",
+                    specification_clause=col_clause,
                     drawing_refs=[f"S-{101+lvl}", "S-201 Column Schedule"],
                     boq_item_id=f"BOQ-COL-0{lvl+1}",
                     boq_quantity_m3=vol_col,
                     rebar_kg=rebar_col,
                     boq_unit_rate_usd=unit_rate,
                     boq_total_cost_usd=round(vol_col * unit_rate, 2),
-                    embodied_carbon_kg=round(vol_col * 320.0, 1),
+                    embodied_carbon_kg=round(vol_col * (1900.0 if is_steel_col else 320.0), 1),
                     connected_element_ids=conns,
                     has_defect=has_def,
                     defect_ids=[f.get("finding_id", "") for f in col_findings],
@@ -441,7 +484,7 @@ def generate_multi_floor_building_3d(
                 )
             )
 
-        # 3. Primary Girders (B1 to B8 per floor)
+        # 3. Primary Girders (B1 to B8 per floor: perimeter concrete, transverse steel)
         beam_defs = [
             (f"B{lvl}01", -4.65, by + 3.0, -5.0, 4.7, 0.5, 0.3, 0.0, [f"COL-{lvl}01", f"COL-{lvl}02"]),
             (f"B{lvl}02", 0.0, by + 3.0, -5.0, 4.6, 0.5, 0.3, 0.0, [f"COL-{lvl}02", f"COL-{lvl}03"]),
@@ -449,7 +492,7 @@ def generate_multi_floor_building_3d(
             (f"B{lvl}04", -4.65, by + 3.0, 5.0, 4.7, 0.5, 0.3, 0.0, [f"COL-{lvl}05", f"COL-{lvl}06"]),
             (f"B{lvl}05", 0.0, by + 3.0, 5.0, 4.6, 0.5, 0.3, 0.0, [f"COL-{lvl}06", f"COL-{lvl}07"]),
             (f"B{lvl}06", 4.65, by + 3.0, 5.0, 4.7, 0.5, 0.3, 0.0, [f"COL-{lvl}07", f"COL-{lvl}08"]),
-            # Cross girders
+            # Cross girders (A992 Structural Steel)
             (f"B{lvl}07", -2.3, by + 3.0, 0.0, 0.3, 0.5, 10.0, 0.0, [f"COL-{lvl}02", f"COL-{lvl}06", f"B{lvl}01", f"B{lvl}04"]),
             (f"B{lvl}08", 2.3, by + 3.0, 0.0, 0.3, 0.5, 10.0, 0.0, [f"COL-{lvl}03", f"COL-{lvl}07", f"B{lvl}02", f"B{lvl}05"]),
         ]
@@ -463,6 +506,13 @@ def generate_multi_floor_building_3d(
             vol_beam = round(bw * bh * bd, 3)
             rebar_beam = round(vol_beam * 120.0, 1)  # 120 kg/m3 for longitudinal/shear links
 
+            is_steel_beam = bid.endswith("07") or bid.endswith("08")
+            b_mat = "Structural_Steel_A992" if is_steel_beam else "M30"
+            b_cat = "steel" if is_steel_beam else "concrete"
+            b_label = f"Structural Steel Transfer Girder {bid}" if is_steel_beam else f"Primary Spanning Girder {bid}"
+            b_clause = "Section 05 12 00 / AISC 360 Structural Steel" if is_steel_beam else "Section 03 30 00 / IS 456 Cl. 3.4.1 Spanning Girders"
+            b_unit_rate = 950.0 if is_steel_beam else 130.0
+
             def_summary = (
                 b_findings[0].get("message", "Drawing indicates 450mm depth vs Schedule 500mm depth")
                 if has_def else ""
@@ -472,7 +522,7 @@ def generate_multi_floor_building_3d(
                 BuildingComponent3D(
                     id=bid,
                     type="beam",
-                    label=f"Primary Spanning Girder {bid}",
+                    label=b_label,
                     x=bx,
                     y=by_val,
                     z=bz,
@@ -482,22 +532,23 @@ def generate_multi_floor_building_3d(
                     rotation_y=rot,
                     floor_level=lvl,
                     floor_name=f_name,
-                    specified_material="M30",
-                    current_material="M30",
+                    specified_material=b_mat,
+                    current_material=b_mat,
+                    material_category=b_cat,
                     dimensions_note=f"{int(bw*1000 if bw<bd else bd*1000)}mm x {int(bh*1000)}mm span",
                     dimension_source=DimensionSource(
                         plan_2d=f"Drawing-S{101+lvl}.pdf Framing Plan",
                         height_or_depth_source="Schedule.pdf Table 3 (Depth Mismatch)" if has_def else "Schedule.pdf Table 3",
                         is_assumed=has_def,
                     ),
-                    specification_clause="Section 03 30 00 / IS 456 Cl. 3.4.1 Spanning Girders",
+                    specification_clause=b_clause,
                     drawing_refs=[f"S-{101+lvl}", "S-202 Beam Schedule"],
                     boq_item_id=f"BOQ-BEAM-0{lvl+1}",
                     boq_quantity_m3=vol_beam,
                     rebar_kg=rebar_beam,
-                    boq_unit_rate_usd=130.0,
-                    boq_total_cost_usd=round(vol_beam * 130.0, 2),
-                    embodied_carbon_kg=round(vol_beam * 320.0, 1),
+                    boq_unit_rate_usd=b_unit_rate,
+                    boq_total_cost_usd=round(vol_beam * b_unit_rate, 2),
+                    embodied_carbon_kg=round(vol_beam * (1900.0 if is_steel_beam else 320.0), 1),
                     estimated_rework_exposure_usd=1420.0 if has_def else 0.0,
                     connected_element_ids=conns,
                     has_defect=has_def,
@@ -506,17 +557,24 @@ def generate_multi_floor_building_3d(
                 )
             )
 
-        # 4. Shear Walls (East and West core)
+        # 4. Core Walls (West: Kiln-fired Clay Brick, East: Cast-in-place Concrete)
         for wid, wx, wz, ww, wd, conns in [
             (f"WALL-W-L{lvl}", -7.0, 0.0, 0.25, 9.6, [f"COL-{lvl}01", f"COL-{lvl}05"]),
             (f"WALL-E-L{lvl}", 7.0, 0.0, 0.25, 9.6, [f"COL-{lvl}04", f"COL-{lvl}08"]),
         ]:
             vol_wall = round(ww * 3.0 * wd, 2)
+            is_brick = "WALL-W" in wid
+            w_mat = "Clay_Brick_Masonry" if is_brick else "M25"
+            w_cat = "brick" if is_brick else "concrete"
+            w_label = f"Kiln-Fired Clay Brick Shear Core {wid}" if is_brick else f"Reinforced Concrete Shear Core {wid}"
+            w_clause = "Section 04 20 00 / ASTM C216 Unit Masonry" if is_brick else "Section 03 30 00 / Cast-in-Place Concrete"
+            w_note = "250mm modular kiln-fired clay brick masonry" if is_brick else "250mm reinforced concrete lateral core wall"
+
             comps.append(
                 BuildingComponent3D(
                     id=wid,
                     type="wall",
-                    label=f"Core Shear Wall {wid}",
+                    label=w_label,
                     x=wx,
                     y=by + 1.5,
                     z=wz,
@@ -525,34 +583,74 @@ def generate_multi_floor_building_3d(
                     depth=wd,
                     floor_level=lvl,
                     floor_name=f_name,
-                    specified_material="M25",
-                    current_material="M25",
-                    dimensions_note="250mm reinforced concrete lateral core wall",
+                    specified_material=w_mat,
+                    current_material=w_mat,
+                    material_category=w_cat,
+                    dimensions_note=w_note,
                     dimension_source=DimensionSource(
-                        plan_2d=f"Drawing-S{101+lvl}.pdf Shear Core Details",
+                        plan_2d=f"Drawing-S{101+lvl}.pdf Core Details",
                         height_or_depth_source="Section S-02 Lateral Core",
                         is_assumed=False,
                     ),
-                    specification_clause="Section 04 20 00 / ASCE 7-16 Lateral Force Resisting",
+                    specification_clause=w_clause,
                     drawing_refs=[f"S-{101+lvl}", "S-203 Shear Walls"],
                     boq_item_id=f"BOQ-WALL-0{lvl+1}",
                     boq_quantity_m3=vol_wall,
-                    rebar_kg=round(vol_wall * 110.0, 1),
-                    boq_unit_rate_usd=115.0,
-                    boq_total_cost_usd=round(vol_wall * 115.0, 2),
-                    embodied_carbon_kg=round(vol_wall * 280.0, 1),
+                    rebar_kg=round(vol_wall * (40.0 if is_brick else 110.0), 1),
+                    boq_unit_rate_usd=95.0 if is_brick else 115.0,
+                    boq_total_cost_usd=round(vol_wall * (95.0 if is_brick else 115.0), 2),
+                    embodied_carbon_kg=round(vol_wall * (220.0 if is_brick else 280.0), 1),
                     connected_element_ids=conns,
                 )
             )
 
-    # 5. Roof Diaphragm Slab (Level 3)
+        # 5. Architectural Glass Curtain Facade (North and South per floor)
+        for gid, gx, gz in [
+            (f"GLZ-N-L{lvl}", 0.0, -5.15),
+            (f"GLZ-S-L{lvl}", 0.0, 5.15),
+        ]:
+            comps.append(
+                BuildingComponent3D(
+                    id=gid,
+                    type="wall",
+                    label=f"Architectural Glazing Facade {gid}",
+                    x=gx,
+                    y=by + 1.5,
+                    z=gz,
+                    width=13.6,
+                    height=2.8,
+                    depth=0.08,
+                    floor_level=lvl,
+                    floor_name=f_name,
+                    specified_material="Glass_Double_Glazed",
+                    current_material="Glass_Double_Glazed",
+                    material_category="glass",
+                    dimensions_note="Double-glazed Low-E architectural glass curtain wall assembly",
+                    dimension_source=DimensionSource(
+                        plan_2d=f"Drawing-A{101+lvl}.pdf Facade Plan",
+                        height_or_depth_source="Elevation A-01 Curtain Wall",
+                        is_assumed=False,
+                    ),
+                    specification_clause="Section 08 44 00 - Curtain Wall and Glazed Assemblies",
+                    drawing_refs=[f"A-{101+lvl}", "A-401 Glazing Schedule"],
+                    boq_item_id=f"BOQ-GLZ-0{lvl+1}",
+                    boq_quantity_m3=round(13.6 * 2.8 * 0.08, 2),
+                    rebar_kg=0.0,
+                    boq_unit_rate_usd=450.0,
+                    boq_total_cost_usd=round(13.6 * 2.8 * 0.08 * 450.0, 2),
+                    embodied_carbon_kg=round(13.6 * 2.8 * 0.08 * 850.0, 1),
+                    connected_element_ids=[f"B{lvl}01", f"B{lvl}04"] if "-N-" in gid else [f"B{lvl}03", f"B{lvl}06"],
+                )
+            )
+
+    # 6. Roof Diaphragm Slab (Level 3 - Glulam Engineered Timber Diaphragm)
     roof_by = story_h * 3
     vol_roof = round(17.0 * 0.15 * 13.0, 2)
     comps.append(
         BuildingComponent3D(
             id="ROOF-SLAB",
             type="slab",
-            label="Overhanging Roof Diaphragm (L3)",
+            label="Engineered Glulam Timber Roof Diaphragm (L3)",
             x=0.0,
             y=roof_by,
             z=0.0,
@@ -561,22 +659,23 @@ def generate_multi_floor_building_3d(
             depth=13.0,
             floor_level=3,
             floor_name="Roof Diaphragm (L3)",
-            specified_material="M25",
-            current_material="M25",
-            dimensions_note="17.0m x 13.0m x 150mm overhanging waterproofed slab",
+            specified_material="Glulam_Timber",
+            current_material="Glulam_Timber",
+            material_category="timber",
+            dimensions_note="17.0m x 13.0m x 150mm structural glued laminated timber (GL28c) diaphragm",
             dimension_source=DimensionSource(
-                plan_2d="Drawing-S104.pdf Roof Plan",
-                height_or_depth_source="Section S-01 Parapet Detail",
+                plan_2d="Drawing-S104.pdf Roof Framing Plan",
+                height_or_depth_source="Section S-01 Parapet & Timber Overhang Detail",
                 is_assumed=False,
             ),
-            specification_clause="Section 07 10 00 / Damp-Proofed Structural Concrete",
-            drawing_refs=["S-104", "A-301 Waterproofing Schedule"],
+            specification_clause="Section 06 18 00 - Glued-Laminated Construction / EN 14080",
+            drawing_refs=["S-104", "A-301 Timber Schedule"],
             boq_item_id="BOQ-ROOF-01",
             boq_quantity_m3=vol_roof,
-            rebar_kg=round(vol_roof * 85.0, 1),
-            boq_unit_rate_usd=125.0,
-            boq_total_cost_usd=round(vol_roof * 125.0, 2),
-            embodied_carbon_kg=round(vol_roof * 280.0, 1),
+            rebar_kg=0.0,
+            boq_unit_rate_usd=350.0,
+            boq_total_cost_usd=round(vol_roof * 350.0, 2),
+            embodied_carbon_kg=round(vol_roof * (-450.0), 1),  # Carbon sequestering
             connected_element_ids=["B201", "B202", "B203", "B204", "B205", "B206", "B207", "B208"],
         )
     )

@@ -180,17 +180,19 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
       let metalness = c.material_visual?.metalness ?? 0.10;
       let transparent = true;
 
-      // Type-specific baseline adjustments
-      if (c.type === 'column') {
-        color = c.material_visual?.color ?? 0x0284c7;
-      } else if (c.type === 'beam') {
-        color = c.material_visual?.color ?? 0x0ea5e9;
-      } else if (c.type === 'slab') {
-        color = 0x334155;
-        opacity = 0.55;
-      } else if (c.type === 'wall') {
-        color = 0x475569;
-        opacity = 0.75;
+      // If component does not have an explicit material_visual, fallback to structural type baseline
+      if (!c.material_visual) {
+        if (c.type === 'column') {
+          color = 0x0284c7;
+        } else if (c.type === 'beam') {
+          color = 0x0ea5e9;
+        } else if (c.type === 'slab') {
+          color = 0x334155;
+          opacity = 0.55;
+        } else if (c.type === 'wall') {
+          color = 0x475569;
+          opacity = 0.75;
+        }
       }
 
       // Material Filter / Isolation Mode
@@ -360,22 +362,38 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
       const isSelected = selectedComp?.id === id;
 
       if (mainMode === 'twin') {
-        // Standard Digital Twin View
+        // Standard Digital Twin View: Material-aware rendering
+        const matCat = comp.material_category || 'concrete';
+        const isFilteredOut = selectedMaterialFilter !== 'all' && matCat !== selectedMaterialFilter;
+
         if (isSelected) {
           mat.color.setHex(0x38bdf8); // Bright Cyan
           mat.opacity = 1.0;
         } else if (comp.has_defect) {
           mat.color.setHex(0xef4444); // Red Defect
           mat.opacity = 0.95;
-        } else if (comp.type === 'column' || comp.type === 'beam') {
-          mat.color.setHex(0x0284c7);
-          mat.opacity = 0.8;
-        } else if (comp.type === 'slab') {
-          mat.color.setHex(0x1e293b);
-          mat.opacity = 0.45;
+        } else if (isFilteredOut) {
+          if (isolateMaterial) {
+            mat.opacity = 0.05;
+            mat.color.setHex(0x1e293b);
+          } else {
+            mat.opacity = 0.20;
+            mat.color.setHex(comp.material_visual?.color ?? 0x94a3b8);
+          }
         } else {
-          mat.color.setHex(0x475569);
-          mat.opacity = 0.65;
+          // True Material Color & PBR Properties
+          const baseColor = comp.material_visual?.color ?? (
+            comp.type === 'column' ? 0x0284c7 :
+            comp.type === 'beam' ? 0x0ea5e9 :
+            comp.type === 'slab' ? 0x334155 : 0x475569
+          );
+          const baseOpacity = comp.material_visual?.opacity ?? (
+            comp.type === 'slab' ? 0.55 : 0.85
+          );
+          mat.color.setHex(baseColor);
+          mat.opacity = baseOpacity;
+          mat.roughness = comp.material_visual?.roughness ?? 0.70;
+          mat.metalness = comp.material_visual?.metalness ?? 0.10;
         }
       } else if (mainMode === 'revisions') {
         // Revision Intelligence Differential
@@ -416,7 +434,7 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
         }
       }
     });
-  }, [mainMode, selectedComp, whatIfResult, model]);
+  }, [mainMode, selectedComp, whatIfResult, model, selectedMaterialFilter, isolateMaterial]);
 
   // 6. Execute What-If Scenario Simulation
   const handleRunWhatIfSimulation = async () => {
@@ -546,7 +564,7 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
       {/* =========================================================================
           MAIN 3D VIEWPORT + CONTEXTUAL INTELLIGENCE SIDEBAR
           ========================================================================= */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-4 overflow-hidden relative">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-4 overflow-hidden relative">
         {/* 3D WebGL Canvas */}
         <div className="lg:col-span-3 relative h-full w-full bg-transparent cursor-grab active:cursor-grabbing">
           {loading && (
@@ -623,24 +641,32 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
               <>
                 <div className="text-[10px] text-cyan-300 uppercase tracking-wider font-bold mb-1 flex items-center space-x-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                  <span>3D Digital Twin Component Key</span>
+                  <span>3D Digital Twin Material & Defect Key</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-slate-300">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-slate-300">
                   <span className="flex items-center space-x-2">
-                    <span className="w-2.5 h-2.5 rounded bg-sky-500 inline-block shadow-[0_0_8px_rgba(14,165,233,0.5)]" />
-                    <span>Columns / Girders</span>
+                    <span className="w-2.5 h-2.5 rounded bg-slate-400 inline-block shadow-[0_0_6px_rgba(148,163,184,0.4)]" />
+                    <span>Concrete (M25/M30)</span>
                   </span>
                   <span className="flex items-center space-x-2">
-                    <span className="w-2.5 h-2.5 rounded bg-slate-600 inline-block" />
-                    <span>Shear Core Walls</span>
+                    <span className="w-2.5 h-2.5 rounded bg-sky-500 inline-block shadow-[0_0_6px_rgba(14,165,233,0.5)]" />
+                    <span>Steel (A992)</span>
+                  </span>
+                  <span className="flex items-center space-x-2">
+                    <span className="w-2.5 h-2.5 rounded bg-amber-700 inline-block shadow-[0_0_6px_rgba(180,83,9,0.5)]" />
+                    <span>Brick (Clay Masonry)</span>
+                  </span>
+                  <span className="flex items-center space-x-2">
+                    <span className="w-2.5 h-2.5 rounded bg-amber-500 inline-block shadow-[0_0_6px_rgba(217,119,6,0.5)]" />
+                    <span>Timber (Glulam)</span>
+                  </span>
+                  <span className="flex items-center space-x-2">
+                    <span className="w-2.5 h-2.5 rounded bg-cyan-400/60 border border-cyan-300 inline-block shadow-[0_0_6px_rgba(56,189,248,0.4)]" />
+                    <span>Glass Curtain Wall</span>
                   </span>
                   <span className="flex items-center space-x-2">
                     <span className="w-2.5 h-2.5 rounded bg-rose-500 inline-block shadow-[0_0_8px_rgba(244,63,94,0.6)]" />
                     <span>Detected Discrepancy</span>
-                  </span>
-                  <span className="flex items-center space-x-2">
-                    <span className="w-2.5 h-2.5 rounded bg-cyan-300 inline-block shadow-[0_0_8px_rgba(56,189,248,0.6)]" />
-                    <span>Selected Member</span>
                   </span>
                 </div>
               </>
@@ -734,7 +760,7 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
         {/* =========================================================================
             RIGHT STUDIO PANEL (CONTEXT-AWARE PER ACTIVE MODE)
             ========================================================================= */}
-        <div className="liquid-glass border-l border-white/[0.08] p-4 overflow-y-auto space-y-4 font-sans select-text">
+        <div className="liquid-glass border-l border-white/[0.08] p-4 pb-24 h-full min-h-0 max-h-full overflow-y-auto overscroll-contain space-y-4 font-sans select-text scrollbar-thin">
           {/* MODE 1: 3D DIGITAL TWIN COMPONENT INSPECTOR */}
           {mainMode === 'twin' && selectedComp && (
             <>
@@ -852,7 +878,7 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
 
           {/* MODE 2: REVISION INTELLIGENCE DIFFERENTIAL STUDIO */}
           {mainMode === 'revisions' && (
-            <div className="space-y-4">
+            <div className="space-y-4 pb-20">
               <div className="border-b border-white/[0.08] pb-3">
                 <span className="glass-badge bg-amber-500/20 border-amber-500/40 text-amber-300 flex items-center space-x-1 w-max">
                   <GitCompare className="w-3 h-3 text-amber-400" />
@@ -948,7 +974,7 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
 
           {/* MODE 3: WHAT-IF CONSTRUCTION SIMULATOR STUDIO */}
           {mainMode === 'whatif' && selectedComp && (
-            <div className="space-y-4">
+            <div className="space-y-4 pb-20">
               <div className="border-b border-white/[0.08] pb-3">
                 <span className="glass-badge bg-purple-500/20 border-purple-500/40 text-purple-300 flex items-center space-x-1 w-max">
                   <Sliders className="w-3 h-3 text-purple-400" />

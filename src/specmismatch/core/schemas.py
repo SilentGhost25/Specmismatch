@@ -22,6 +22,9 @@ class Prop(str, Enum):
     PRESENCE = "presence"  # the component ID occurs in this document
     DOC_REVISION = "doc_revision"  # revision a document states about itself
     APPROVED_REVISION = "approved_revision"  # revision register entry for subject_doc_id
+    MATERIAL = "material"  # material specification requirement (e.g. M30 concrete, Fe500 steel)
+    FIRE_RATING = "fire_rating"  # fire rating requirement in hours
+    SPECIFICATION_CLAUSE = "specification_clause"
 
 
 class BBox(BaseModel):
@@ -148,6 +151,43 @@ class DocContent(BaseModel):
 class ExpectedFinding(BaseModel):
     type: FindingType
     subject: str
+
+
+# ---------------------------------------------------------------------------
+# Structured Specification Requirements & Verification Mapping
+# ---------------------------------------------------------------------------
+
+MappingStatus = Literal["VERIFIED", "INFERRED", "AMBIGUOUS", "UNMAPPED", "REQUIRES_REVIEW"]
+
+
+class SpecificationRequirement(BaseModel):
+    """Structured engineering requirement extracted from specification documents."""
+    requirement_id: str
+    source_document_id: str
+    source_revision: str | None = None
+    source_page: int = 1
+    source_clause: str | None = None  # e.g. "Section 03 30 00 / Cl. 5.2.1"
+    raw_text: str
+    discipline: Literal["structural", "architectural", "fire_safety", "mep", "general"] = "structural"
+    component_type: Literal["beam", "column", "slab", "wall", "window", "door", "finish", "all"] = "all"
+    property_name: str  # e.g. "concrete_grade", "steel_grade", "fire_rating_hours", "cover_mm"
+    required_value: str | float
+    unit: str | None = None
+    extraction_confidence: float = 1.0
+    verification_status: Literal["extracted", "verified", "conflicted", "superseded"] = "extracted"
+
+
+class ComponentRequirementMapping(BaseModel):
+    """Explicit association between a physical building component and governing requirements."""
+    component_id: str
+    requirement_id: str
+    property_name: str
+    specified_value: str | float
+    actual_or_proposed_value: str | float | None = None
+    mapping_status: MappingStatus = "VERIFIED"
+    confidence: float = 1.0
+    source_evidence: list[Provenance] = Field(default_factory=list)
+    notes: str = ""
 
 
 class Variant(BaseModel):

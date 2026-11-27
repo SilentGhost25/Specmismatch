@@ -214,3 +214,78 @@ def test_dynamic_twin_custom_extracted_geometry():
     assert col_count > 0
     assert slab_count > 0
 
+
+def test_specification_requirement_extraction_and_mapping():
+    """Verify that specification clauses extract into structured requirements and map to components."""
+    from specmismatch.core.requirements import (
+        extract_specification_requirements,
+        map_requirements_to_components,
+    )
+
+    spec_text = """
+    SECTION 03 30 00 - CAST-IN-PLACE CONCRETE
+    Part 2 - Products
+    2.1 Concrete Mixes
+    Clause 5.2.1: All primary framing beams shall be cast with Grade M30 concrete.
+    Clause 5.2.2: Structural columns shall have minimum compressive strength M30.
+    Clause 5.2.3: Deformed steel reinforcement bars shall be Fe500 TMT.
+    2.2 Fire Safety Requirements
+    Article 3.1: Structural floor beams and columns shall maintain a 2-hour fire resistance rating.
+    """
+
+    reqs = extract_specification_requirements(spec_text, doc_id="Structural_Spec.pdf", page=14)
+    assert len(reqs) >= 3
+
+    # Verify M30 requirement extracted
+    m30_req = next((r for r in reqs if r.required_value == "M30" and r.component_type == "beam"), None)
+    assert m30_req is not None
+    assert m30_req.property_name == "concrete_grade"
+    assert "033000" in m30_req.source_clause or "5.2.1" in m30_req.source_clause
+    assert m30_req.extraction_confidence >= 0.9
+
+    # Verify Fe500 steel requirement extracted
+    fe500_req = next((r for r in reqs if r.required_value == "FE500"), None)
+    assert fe500_req is not None
+    assert fe500_req.property_name == "steel_grade"
+
+    # Verify 2-hour fire rating extracted
+    fire_req = next((r for r in reqs if r.property_name == "fire_rating_hours"), None)
+    assert fire_req is not None
+    assert fire_req.required_value == 2.0
+
+    # Test Component Mapping
+    components = ["B01", "B07", "COL-01", "SLAB-01"]
+    mappings = map_requirements_to_components(components, reqs)
+    assert len(mappings) >= 4
+
+    b07_mappings = [m for m in mappings if m.component_id == "B07"]
+    assert len(b07_mappings) > 0
+    assert any(m.specified_value == "M30" for m in b07_mappings)
+    assert all(m.mapping_status == "VERIFIED" for m in b07_mappings if m.specified_value in ("M30", "FE500", 2.0))
+
+
+def test_material_aware_3d_model_properties_and_modes():
+    """Verify material categories, visual properties, and explicit model modes."""
+    client = TestClient(app)
+
+    # 1. Check catalog exposes material categories and visuals
+    res_cat = client.get("/api/projects/materials/catalog")
+    assert res_cat.status_code == 200
+    catalog = res_cat.json()["catalog"]
+    assert "M30" in catalog
+    assert "visual" in catalog["M30"]
+    assert catalog["M30"]["visual"]["color"] is not None
+
+    # 2. Check 3D model returns model_mode and material_distribution
+    res_model = client.get("/api/projects/04c4f57a6aab/runs/04c4f57a6aab/3d/model")
+    assert res_model.status_code == 200
+    m = res_model.json()
+    assert m["model_mode"] == "extracted"
+    assert "material_distribution" in m
+    assert m["material_distribution"]["concrete"] > 0
+    first_beam = m["components"][0]
+    assert "material_visual" in first_beam
+    assert "mapping_status" in first_beam
+    assert first_beam["mapping_status"] == "VERIFIED"
+
+

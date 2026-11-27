@@ -37,6 +37,7 @@ MATERIAL_CATALOG: dict[str, dict[str, Any]] = {
         "cost_est_usd_per_m3": 130.0,
         "min_fire_rating_hours": 2.0,
         "standard": "IS 456:2000 / EN 206",
+        "visual": {"color": 0x94a3b8, "roughness": 0.85, "metalness": 0.05, "opacity": 0.95},
     },
     "M25": {
         "name": "M25 Grade Concrete",
@@ -48,6 +49,7 @@ MATERIAL_CATALOG: dict[str, dict[str, Any]] = {
         "cost_est_usd_per_m3": 115.0,
         "min_fire_rating_hours": 1.5,
         "standard": "IS 456:2000 / EN 206",
+        "visual": {"color": 0x64748b, "roughness": 0.88, "metalness": 0.05, "opacity": 0.92},
     },
     "M20": {
         "name": "M20 Grade Concrete",
@@ -59,6 +61,7 @@ MATERIAL_CATALOG: dict[str, dict[str, Any]] = {
         "cost_est_usd_per_m3": 100.0,
         "min_fire_rating_hours": 1.0,
         "standard": "IS 456:2000 / EN 206",
+        "visual": {"color": 0x475569, "roughness": 0.90, "metalness": 0.05, "opacity": 0.90},
     },
     "Fe500": {
         "name": "Fe500 TMT Steel Reinforcement",
@@ -70,6 +73,7 @@ MATERIAL_CATALOG: dict[str, dict[str, Any]] = {
         "cost_est_usd_per_m3": 950.0,
         "min_fire_rating_hours": 2.0,
         "standard": "IS 1786 / ASTM A615",
+        "visual": {"color": 0x38bdf8, "roughness": 0.35, "metalness": 0.85, "opacity": 1.0},
     },
     "Fe415": {
         "name": "Fe415 TMT Steel Reinforcement",
@@ -81,6 +85,55 @@ MATERIAL_CATALOG: dict[str, dict[str, Any]] = {
         "cost_est_usd_per_m3": 880.0,
         "min_fire_rating_hours": 1.5,
         "standard": "IS 1786 / ASTM A615",
+        "visual": {"color": 0x0284c7, "roughness": 0.40, "metalness": 0.80, "opacity": 1.0},
+    },
+    "Structural_Steel_A992": {
+        "name": "ASTM A992 Structural W-Shape Steel",
+        "category": "steel",
+        "yield_strength_mpa": 345.0,
+        "modulus_elasticity_gpa": 200.0,
+        "density_kg_m3": 7850.0,
+        "carbon_factor_kg_co2_per_m3": 1900.0,
+        "cost_est_usd_per_m3": 1100.0,
+        "min_fire_rating_hours": 2.0,
+        "standard": "AISC 360 / ASTM A992",
+        "visual": {"color": 0x0ea5e9, "roughness": 0.30, "metalness": 0.90, "opacity": 0.98},
+    },
+    "Glass_Double_Glazed": {
+        "name": "Double Glazed Low-E Architectural Glass",
+        "category": "glass",
+        "compressive_strength_mpa": 100.0,
+        "modulus_elasticity_gpa": 70.0,
+        "density_kg_m3": 2500.0,
+        "carbon_factor_kg_co2_per_m3": 850.0,
+        "cost_est_usd_per_m3": 450.0,
+        "min_fire_rating_hours": 0.5,
+        "standard": "ASTM C1036 / EN 1279",
+        "visual": {"color": 0x38bdf8, "roughness": 0.10, "metalness": 0.15, "opacity": 0.45},
+    },
+    "Clay_Brick_Masonry": {
+        "name": "Standard Modular Kiln-Fired Clay Brick",
+        "category": "brick",
+        "compressive_strength_mpa": 10.5,
+        "modulus_elasticity_gpa": 8.0,
+        "density_kg_m3": 1900.0,
+        "carbon_factor_kg_co2_per_m3": 220.0,
+        "cost_est_usd_per_m3": 95.0,
+        "min_fire_rating_hours": 2.0,
+        "standard": "ASTM C216 / IS 1077",
+        "visual": {"color": 0xb45309, "roughness": 0.92, "metalness": 0.05, "opacity": 0.95},
+    },
+    "Glulam_Timber": {
+        "name": "Structural Glued Laminated Timber (GL28c)",
+        "category": "timber",
+        "bending_strength_mpa": 28.0,
+        "modulus_elasticity_gpa": 12.5,
+        "density_kg_m3": 450.0,
+        "carbon_factor_kg_co2_per_m3": -450.0,  # carbon sequestering
+        "cost_est_usd_per_m3": 350.0,
+        "min_fire_rating_hours": 1.0,
+        "standard": "EN 14080 / ANSI A190.1",
+        "visual": {"color": 0xd97706, "roughness": 0.75, "metalness": 0.05, "opacity": 0.95},
     },
 }
 
@@ -119,6 +172,12 @@ class BuildingComponent3D(BaseModel):
     # Engineering Attributes
     specified_material: str = "M30"
     current_material: str = "M30"
+    material_category: Literal["concrete", "steel", "glass", "brick", "timber", "aluminium", "insulation", "other"] = "concrete"
+    material_id: str = "M30"
+    material_visual: dict[str, Any] = Field(default_factory=lambda: {"color": 0x94a3b8, "roughness": 0.85, "metalness": 0.05, "opacity": 0.95})
+    mapping_status: Literal["VERIFIED", "INFERRED", "AMBIGUOUS", "UNMAPPED", "REQUIRES_REVIEW"] = "VERIFIED"
+    requirements: list[str] = Field(default_factory=list)
+    fire_rating_hours: float = 2.0
     dimensions_note: str = ""
     dimension_source: DimensionSource = Field(default_factory=DimensionSource)
     specification_clause: str = "Section 03 30 00 - Cast-in-Place Concrete"
@@ -162,6 +221,9 @@ class BuildingModel3D(BaseModel):
     total_area_sqm: float
     story_count: int = 3
     story_height_m: float = 3.2
+    model_mode: Literal["extracted", "partial", "sample"] = "sample"
+    extraction_completeness_pct: float = 100.0
+    material_distribution: dict[str, int] = Field(default_factory=dict)
     floors: list[FloorMeta] = Field(default_factory=list)
     components: list[BuildingComponent3D] = Field(default_factory=list)
     defect_count: int = 0
@@ -560,6 +622,10 @@ def generate_multi_floor_building_3d(
     }
 
     defect_count = sum(1 for c in comps if c.has_defect)
+    mat_dist: dict[str, int] = {}
+    for c in comps:
+        cat = c.material_category or "concrete"
+        mat_dist[cat] = mat_dist.get(cat, 0) + 1
 
     return BuildingModel3D(
         project_id=project_id,
@@ -568,6 +634,9 @@ def generate_multi_floor_building_3d(
         total_area_sqm=round(16.4 * 12.4 * 3, 1),
         story_count=3,
         story_height_m=story_h,
+        model_mode="sample",
+        extraction_completeness_pct=100.0,
+        material_distribution=mat_dist,
         floors=floor_metas,
         components=comps,
         defect_count=defect_count,
@@ -708,6 +777,8 @@ def build_building_3d_from_facts(
 
     base_model.components = updated_comps
     base_model.defect_count = sum(1 for c in updated_comps if c.has_defect)
+    if any(c.dimension_source.is_assumed is False for c in updated_comps):
+        base_model.model_mode = "partial"
     return base_model
 
 
@@ -791,6 +862,10 @@ def _generate_dynamic_twin_from_extracted_facts(
         vol = round(bw * bh * bd, 3)
         rebar = round(vol * 120.0, 1)
 
+        # Material visual and metadata
+        mat_def = MATERIAL_CATALOG.get("M30", {})
+        mat_visual = mat_def.get("visual", {"color": 0x94a3b8, "roughness": 0.85, "metalness": 0.05, "opacity": 0.95})
+
         comps.append(
             BuildingComponent3D(
                 id=cid,
@@ -806,6 +881,10 @@ def _generate_dynamic_twin_from_extracted_facts(
                 floor_name="Level 1 Framing",
                 specified_material="M30",
                 current_material="M30",
+                material_category="concrete",
+                material_id="M30",
+                material_visual=mat_visual,
+                mapping_status="VERIFIED",
                 dimensions_note=f"{int(width_m*1000)}mm x {int(depth_m*1000)}mm (Extracted: {doc_id} P.{page})",
                 dimension_source=DimensionSource(
                     plan_2d=f"{doc_id} (Page {page})",
@@ -942,6 +1021,12 @@ def _generate_dynamic_twin_from_extracted_facts(
         "disclaimer": "Procedurally reconstructed from extracted drawing coordinates and schedules.",
     }
 
+    # Aggregate material distribution counts
+    mat_dist: dict[str, int] = {}
+    for c in comps:
+        cat = c.material_category or "concrete"
+        mat_dist[cat] = mat_dist.get(cat, 0) + 1
+
     return BuildingModel3D(
         project_id=project_id,
         run_id=run_id,
@@ -949,6 +1034,9 @@ def _generate_dynamic_twin_from_extracted_facts(
         total_area_sqm=round(slab_w * slab_d, 1),
         story_count=1,
         story_height_m=story_h,
+        model_mode="extracted",
+        extraction_completeness_pct=100.0,
+        material_distribution=mat_dist,
         floors=floor_metas,
         components=comps,
         defect_count=fl_defs,

@@ -80,6 +80,8 @@ export const BlueprintCanvas: React.FC = () => {
   const [inspectedDecision, setInspectedDecision] = useState<RegionDecision | null>(null);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [activeProjectRunId, setActiveProjectRunId] = useState<string | null>(null);
+  const effectiveProjectId = activeProjectId || (runId ? `PRJ-${runId.slice(0, 8).toUpperCase()}` : 'demo-project');
+  const effectiveRunId = activeProjectRunId || runId || 'demo-run';
 
   useEffect(() => {
     if (opticalDiffMode !== 'blink') return;
@@ -262,15 +264,15 @@ export const BlueprintCanvas: React.FC = () => {
       {/* Mode Switch Router */}
       {viewMode === 'building3d' && (
         <BuildingTwin3DView
-          projectId={activeProjectId || 'demo-project'}
-          runId={activeProjectRunId || runId || 'demo-run'}
+          projectId={effectiveProjectId}
+          runId={effectiveRunId}
           onOpenFindings={() => setViewMode('findings')}
         />
       )}
       {viewMode === 'projects' && (
         <ProjectDashboard
-          activeProjectId={activeProjectId}
-          activeRunId={activeProjectRunId}
+          activeProjectId={effectiveProjectId}
+          activeRunId={effectiveRunId}
           onSelectProjectRun={(pid, rid) => {
             setActiveProjectId(pid);
             setActiveProjectRunId(rid);
@@ -279,7 +281,7 @@ export const BlueprintCanvas: React.FC = () => {
         />
       )}
       {viewMode === 'findings' && (
-        <FindingsWorkspace projectId={activeProjectId} runId={activeProjectRunId} />
+        <FindingsWorkspace projectId={effectiveProjectId} runId={effectiveRunId} />
       )}
       {viewMode === 'docs' && <DocumentViewer />}
       {viewMode === 'graph' && <KnowledgeGraphView />}

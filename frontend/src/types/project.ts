@@ -84,6 +84,9 @@ export interface ProjectFinding {
 
 export type RevisionStatus = 'unchanged' | 'added' | 'removed' | 'modified' | 'relocated';
 
+export type MaterialCategory = 'concrete' | 'steel' | 'glass' | 'brick' | 'timber' | 'aluminium' | 'insulation' | 'other';
+export type MappingConfidence = 'VERIFIED' | 'INFERRED' | 'AMBIGUOUS' | 'UNMAPPED' | 'REQUIRES_REVIEW';
+
 export interface BuildingComponent3D {
   id: string;
   type: 'wall' | 'column' | 'beam' | 'slab' | 'opening' | 'room';
@@ -99,6 +102,17 @@ export interface BuildingComponent3D {
   floor_name: string;
   specified_material: string;
   current_material: string;
+  material_category?: MaterialCategory;
+  material_id?: string;
+  material_visual?: {
+    color: number;
+    roughness: number;
+    metalness: number;
+    opacity: number;
+  };
+  mapping_status?: MappingConfidence;
+  requirements?: string[];
+  fire_rating_hours?: number;
   dimensions_note: string;
   dimension_source: {
     plan_2d: string;
@@ -140,6 +154,9 @@ export interface BuildingModel3D {
   total_area_sqm: number;
   story_count: number;
   story_height_m: number;
+  model_mode?: 'extracted' | 'partial' | 'sample';
+  extraction_completeness_pct?: number;
+  material_distribution?: Record<string, number>;
   floors?: FloorMeta[];
   components: BuildingComponent3D[];
   defect_count: number;

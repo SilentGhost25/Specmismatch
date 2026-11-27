@@ -22,7 +22,7 @@ from ...core import project_store as PS
 router = APIRouter(prefix="/api/projects", tags=["rfi"])
 
 DATA_DIR = Path(
-    os.environ.get("SPECMISMATCH_DATA_DIR", Path(__file__).resolve().parents[5] / "data")
+    os.environ.get("SPECMISMATCH_DATA_DIR", Path(__file__).resolve().parents[4] / "data")
 )
 
 RFI_STATUS = Literal["draft", "sent", "responded", "closed"]

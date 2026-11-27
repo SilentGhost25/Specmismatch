@@ -28,7 +28,7 @@ router = APIRouter(
 )
 
 DATA_DIR = Path(os.environ.get("SPECMISMATCH_DATA_DIR",
-                               Path(__file__).resolve().parents[5] / "data"))
+                               Path(__file__).resolve().parents[4] / "data"))
 
 
 # ---------------------------------------------------------------------------

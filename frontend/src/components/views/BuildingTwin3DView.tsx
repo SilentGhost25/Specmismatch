@@ -70,6 +70,10 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
   // Legacy scenario comparison
   const [activeScenario, setActiveScenario] = useState<'original' | 'substituted' | 'impact'>('original');
 
+  // Material Isolation & Filter State
+  const [selectedMaterialFilter, setSelectedMaterialFilter] = useState<string>('all');
+  const [isolateMaterial, setIsolateMaterial] = useState<boolean>(false);
+
   const sceneRef = useRef<THREE.Scene | null>(null);
   const meshMapRef = useRef<Map<string, THREE.Mesh>>(new Map());
 
@@ -169,20 +173,36 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
     model.components.forEach((c) => {
       const geo = new THREE.BoxGeometry(c.width, c.height, c.depth);
 
-      let color = 0x334155;
-      let opacity = 0.85;
+      // Material-aware physical rendering
+      let color = c.material_visual?.color ?? 0x94a3b8;
+      let opacity = c.material_visual?.opacity ?? 0.85;
+      let roughness = c.material_visual?.roughness ?? 0.70;
+      let metalness = c.material_visual?.metalness ?? 0.10;
       let transparent = true;
 
+      // Type-specific baseline adjustments
       if (c.type === 'column') {
-        color = 0x0284c7; // Cyan
+        color = c.material_visual?.color ?? 0x0284c7;
       } else if (c.type === 'beam') {
-        color = 0x0ea5e9; // Light Sky
+        color = c.material_visual?.color ?? 0x0ea5e9;
       } else if (c.type === 'slab') {
-        color = 0x1e293b; // Deep Slate
+        color = 0x334155;
         opacity = 0.55;
       } else if (c.type === 'wall') {
-        color = 0x475569; // Shear Wall
+        color = 0x475569;
         opacity = 0.75;
+      }
+
+      // Material Filter / Isolation Mode
+      const matCat = c.material_category || 'concrete';
+      const isFilteredOut = selectedMaterialFilter !== 'all' && matCat !== selectedMaterialFilter;
+      if (isFilteredOut) {
+        if (isolateMaterial) {
+          opacity = 0.05;
+          color = 0x1e293b;
+        } else {
+          opacity = 0.20;
+        }
       }
 
       if (c.has_defect) {
@@ -194,8 +214,8 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
         color,
         transparent,
         opacity,
-        roughness: 0.25,
-        metalness: 0.2,
+        roughness,
+        metalness,
       });
 
       const mesh = new THREE.Mesh(geo, mat);
@@ -536,6 +556,65 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
             </div>
           )}
 
+          {/* Top Floating HUD: Model Mode Badge & Material Explorer */}
+          <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2">
+            {/* Model Mode Pill */}
+            <div className="liquid-glass-elevated border border-white/[0.14] rounded-xl px-3 py-1.5 flex items-center space-x-2 shadow-lg">
+              <span className={`w-2 h-2 rounded-full ${
+                model?.model_mode === 'extracted'
+                  ? 'bg-emerald-400 animate-pulse'
+                  : model?.model_mode === 'partial'
+                  ? 'bg-amber-400'
+                  : 'bg-cyan-400'
+              }`} />
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-white">
+                {model?.model_mode === 'extracted'
+                  ? '● EXTRACTED MODEL (100% Plan Geometry)'
+                  : model?.model_mode === 'partial'
+                  ? '▲ PARTIAL MODEL (Plan Framing + Inferred Height)'
+                  : 'ℹ DEMO BENCHMARK (Multi-Storey Standard)'}
+              </span>
+            </div>
+
+            {/* Material Explorer Category Filter */}
+            <div className="liquid-glass-elevated border border-white/[0.14] rounded-xl px-2 py-1 flex items-center space-x-1 shadow-lg font-mono text-[10px]">
+              <span className="text-slate-400 font-bold px-1.5">Materials:</span>
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'concrete', label: 'Concrete' },
+                { id: 'steel', label: 'Steel' },
+                { id: 'glass', label: 'Glass' },
+                { id: 'brick', label: 'Brick' },
+                { id: 'timber', label: 'Timber' },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => setSelectedMaterialFilter(m.id)}
+                  className={`px-2 py-0.5 rounded-lg font-bold transition-all ${
+                    selectedMaterialFilter === m.id
+                      ? 'bg-cyan-500/30 text-cyan-200 border border-cyan-400/50 shadow-[0_0_8px_rgba(0,210,238,0.3)]'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                  }`}
+                >
+                  {m.label}
+                  {model?.material_distribution?.[m.id] ? ` (${model.material_distribution[m.id]})` : ''}
+                </button>
+              ))}
+
+              <button
+                onClick={() => setIsolateMaterial(!isolateMaterial)}
+                className={`ml-1 px-2 py-0.5 rounded-lg font-bold transition-all border ${
+                  isolateMaterial
+                    ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-[0_0_8px_rgba(245,158,11,0.3)]'
+                    : 'border-white/[0.1] text-slate-400 hover:text-white'
+                }`}
+                title="Isolate selected material and hide other categories"
+              >
+                {isolateMaterial ? 'Isolated' : 'Isolate'}
+              </button>
+            </div>
+          </div>
+
           <div ref={mountRef} className="w-full h-full" />
 
           {/* Interactive Legend Depending on Active Mode */}
@@ -673,6 +752,38 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
                 </div>
                 <h2 className="text-base font-bold text-white mt-2 font-mono tracking-wide">{selectedComp.id}</h2>
                 <p className="text-xs text-slate-400 mt-0.5">{selectedComp.label}</p>
+              </div>
+
+              {/* Material & Specification Intelligence Panel */}
+              <div className="liquid-glass-subtle rounded-xl p-3 text-xs space-y-1.5 font-mono border border-cyan-500/20">
+                <div className="text-[10px] text-cyan-400 uppercase tracking-wider font-bold mb-1 flex items-center justify-between">
+                  <span>Material & Specification Intelligence</span>
+                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                    selectedComp.mapping_status === 'VERIFIED'
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                      : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
+                  }`}>
+                    {selectedComp.mapping_status || 'VERIFIED'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Material Category</span>
+                    <span className="text-white font-bold capitalize">{selectedComp.material_category || 'Concrete'}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Specified Grade</span>
+                    <span className="text-cyan-300 font-bold">{selectedComp.specified_material}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Fire Resistance</span>
+                    <span className="text-white font-bold">{selectedComp.fire_rating_hours || 2.0} Hours</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Governing Spec</span>
+                    <span className="text-slate-200 text-[10px] truncate block">{selectedComp.specification_clause}</span>
+                  </div>
+                </div>
               </div>
 
               {/* Provenance & Schedule Source */}

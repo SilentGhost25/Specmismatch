@@ -193,6 +193,21 @@ def evaluate_what_if_scenario(
             proposed_depth_mm=req.proposed_depth_mm,
             proposed_width_mm=req.proposed_width_mm,
         )
+        # Persist scenario to run directory for state restoration across views
+        rdir = _find_run_dir(project_id, run_id)
+        if rdir:
+            try:
+                scenarios_file = rdir / "scenarios.json"
+                existing = []
+                if scenarios_file.exists():
+                    existing = json.loads(scenarios_file.read_text(encoding="utf-8"))
+                    if not isinstance(existing, list):
+                        existing = []
+                existing.append(res.model_dump())
+                scenarios_file.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+            except Exception:
+                pass
+
         return res.model_dump()
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

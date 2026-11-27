@@ -23,7 +23,7 @@ from ...core import security as SEC
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
 DATA_DIR = Path(os.environ.get("SPECMISMATCH_DATA_DIR",
-                               Path(__file__).resolve().parents[5] / "data"))
+                               Path(__file__).resolve().parents[4] / "data"))
 
 
 # ---------------------------------------------------------------------------

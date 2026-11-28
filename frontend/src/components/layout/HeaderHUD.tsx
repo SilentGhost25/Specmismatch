@@ -3,9 +3,8 @@ import {
   ShieldCheck, Settings, ChevronDown, Trophy, Sparkles,
   BarChart3, AlertTriangle, DollarSign, FolderOpen, Lock, Zap,
   Box, Eye, FileWarning, FolderKanban, Network, Microscope, Database, FileText,
-  Sliders, MoreHorizontal, Play, Share2, Users
+  Sliders, MoreHorizontal
 } from 'lucide-react';
-import { toast } from 'sonner';
 import { useProjectStore } from '../../store/useProjectStore';
 import { useProviderStore } from '../../store/useProviderStore';
 import { useAuditStore } from '../../store/useAuditStore';
@@ -109,36 +108,35 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
 
   return (
     <header className="h-14 liquid-glass border-b border-white/[0.12] px-4 flex items-center justify-between z-30 select-none shrink-0 relative shadow-2xl">
-      {/* 1. Left: Brand & Context Breadcrumb Pill */}
+      {/* 1. Left: Brand & Project Context */}
       <div className="flex items-center space-x-3 min-w-0">
         <div className="relative group cursor-pointer">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400/30 via-sky-500/20 to-indigo-600/25 border border-white/[0.12] flex items-center justify-center text-cyan-200 font-extrabold text-xs tracking-wider shrink-0 shadow-[0_2px_14px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.45)] transition-all duration-200 group-hover:scale-105 group-hover:border-cyan-300">
+          <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-cyan-400/30 via-sky-500/20 to-indigo-600/25 border border-cyan-400/50 flex items-center justify-center text-cyan-200 font-extrabold text-xs tracking-wider shrink-0 shadow-[0_2px_14px_rgba(0,210,238,0.3),inset_0_1px_1px_rgba(255,255,255,0.45)] transition-all duration-200 group-hover:scale-105 group-hover:border-cyan-300">
             <span className="font-display">SM</span>
           </div>
-          <span className="port-dot port-dot-emerald absolute -top-0.5 -right-0.5" />
+          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(0,210,238,0.8)]" />
         </div>
-        <div className="min-w-0 flex items-center space-x-2">
-          <div>
-            <div className="flex items-center space-x-2">
-              <span className="font-display font-bold text-sm tracking-wide text-white whitespace-nowrap">
-                SpecMismatch
+        <div className="min-w-0">
+          <div className="flex items-center space-x-2">
+            <span className="font-display font-bold text-sm tracking-wide text-white whitespace-nowrap">
+              SpecMismatch
+            </span>
+            <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-extrabold bg-cyan-400/15 text-cyan-300 border border-cyan-400/35 shadow-[0_0_8px_rgba(0,210,238,0.2)]">
+              PRO
+            </span>
+            {activeBenchmarkType && (
+              <span className="text-[9px] px-2 py-0.5 rounded-full font-mono font-bold uppercase border bg-amber-500/15 text-amber-300 border-amber-500/40">
+                {activeBenchmarkType}
               </span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-extrabold bg-cyan-400/15 text-cyan-300 border border-cyan-400/35 shadow-[0_0_8px_rgba(0,210,238,0.2)]">
-                PRO
-              </span>
-            </div>
+            )}
           </div>
-
-          {/* Breadcrumb Filter Tag Pill (matching reference search tag) */}
-          <div className="hidden xl:flex items-center space-x-1.5 px-3 py-1 rounded-full bg-black/50 border border-white/[0.08] text-[11px] font-mono text-slate-300 shadow-inner">
-            <span className="text-slate-400">Project:</span>
-            <span className="text-white font-medium truncate max-w-[140px]">{activeBenchmarkName || 'Commercial Sector 4'}</span>
-            <span className="text-slate-500 hover:text-white cursor-pointer ml-1 text-[10px]" title="Reset filter">✕</span>
-          </div>
+          <p className="text-[10px] text-slate-400 font-mono truncate max-w-[220px]">
+            {activeBenchmarkName || health?.project_id || 'Building Intelligence Twin'}
+          </p>
         </div>
       </div>
 
-      {/* 2. Center: Studio Segmented Mode Navigation */}
+      {/* 2. Center: Apple-Style Liquid Glass Segmented Navigation */}
       <div className="flex items-center">
         <nav className="glass-segmented flex items-center space-x-1 p-1">
           {primaryModes.map((item) => {
@@ -174,7 +172,7 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
             </button>
 
             {labsOpen && (
-              <div className="absolute right-0 mt-2 w-72 aurora-card rounded-2xl shadow-2xl z-50 p-1.5 text-xs font-mono divide-y divide-white/[0.06] animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 mt-2 w-72 liquid-glass-elevated rounded-2xl shadow-2xl z-50 p-1.5 text-xs font-mono divide-y divide-white/[0.06] animate-in fade-in zoom-in-95 duration-150">
                 {labModes.map((tool) => (
                   <button
                     key={tool.id}
@@ -201,53 +199,8 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
         </nav>
       </div>
 
-      {/* 3. Right: Presence Avatars + Studio Actions + Health Capsule */}
+      {/* 3. Right: Glass Integrity Capsule + Scenarios + AI Key Settings */}
       <div className="flex items-center space-x-2.5">
-        {/* Collaborator Presence Stack (Matching reference studio) */}
-        <div className="hidden lg:flex items-center -space-x-1.5 pr-1">
-          <div className="relative group cursor-pointer" title="Paul (Structural Lead)">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 border border-black flex items-center justify-center text-[9px] font-bold text-black shadow-md">
-              P
-            </div>
-          </div>
-          <div className="relative group cursor-pointer" title="Kate (BIM Coordinator)">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-sky-500 to-cyan-300 border border-black flex items-center justify-center text-[9px] font-bold text-black shadow-md">
-              K
-            </div>
-          </div>
-          <div className="relative group cursor-pointer" title="Mario (Cost & BOQ Auditor)">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-pink-500 to-rose-300 border border-black flex items-center justify-center text-[9px] font-bold text-black shadow-md">
-              M
-            </div>
-          </div>
-          <div className="w-5 h-5 rounded-full bg-white/[0.08] border border-white/[0.1] flex items-center justify-center text-[8px] font-mono text-slate-300">
-            +2
-          </div>
-        </div>
-
-        {/* Studio Primary Action: Run / Queue Audit (Styled like 'Generate' green pill) */}
-        <button
-          onClick={() => toast.success('Audit pipeline triggered: checking drawing vs schedule discrepancies')}
-          className="studio-btn-generate flex items-center space-x-1.5 shadow-lg"
-          title="Trigger autonomous mismatch audit"
-        >
-          <Play className="w-3 h-3 fill-current" />
-          <span>Queue Audit</span>
-        </button>
-
-        {/* Studio Crisp White Share Pill (Styled like 'Share' white button) */}
-        <button
-          onClick={() => {
-            navigator.clipboard?.writeText(window.location.href);
-            toast.info('Shareable audit snapshot link copied to clipboard');
-          }}
-          className="studio-btn-white hidden sm:flex items-center space-x-1.5 shadow-md"
-          title="Share active digital twin & audit snapshot"
-        >
-          <Share2 className="w-3 h-3 text-slate-800" />
-          <span>Share</span>
-        </button>
-
         {/* Compact Health Capsule */}
         <div className="liquid-glass-subtle rounded-xl px-3 py-1.5 flex items-center space-x-2.5 text-[11px] font-mono shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] border border-white/[0.1]">
           <div className="flex items-center space-x-1.5">
@@ -260,7 +213,7 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
           </div>
           <span className="text-white/15">|</span>
           <span className={`flex items-center space-x-1.5 ${conflictCount > 0 ? 'text-rose-300 font-bold' : 'text-slate-400'}`}>
-            {conflictCount > 0 && <span className="port-dot port-dot-red animate-pulse" />}
+            {conflictCount > 0 && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 inline-block animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.8)]" />}
             <span>{conflictCount} Mismatches</span>
           </span>
           <span className="text-white/15">|</span>

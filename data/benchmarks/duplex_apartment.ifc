@@ -1,0 +1,121 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('ViewDefinition [CoordinationView_V2.0]'),'2;1');
+FILE_NAME('Duplex_Apartment_buildingSMART_Benchmark.ifc','2026-11-28T00:00:00',('buildingSMART Certification Team'),('SpecMismatch Benchmark Suite'),'SpecMismatch IFC STEP Processor','SpecMismatch openBIM Kernel','Certified openBIM Reference Model');
+FILE_SCHEMA(('IFC2X3'));
+ENDSEC;
+DATA;
+#1= IFCPROJECT('0YvctV$2r0mvhZiqdgnRVi',#2,'buildingSMART Duplex Apartment',$,$,$,$,(#10),#11);
+#2= IFCOWNERHISTORY(#3,#4,$,.ADDED.,$,$,$,$);
+#3= IFCPERSONANDORGANIZATION(#5,#6,$);
+#4= IFCAPPLICATION(#7,'2026','SpecMismatch','SpecMismatch');
+#5= IFCPERSON('SM_USER','Tester',$,$,$,$,$,$);
+#6= IFCORGANIZATION('bS','buildingSMART International',$,$,$);
+#7= IFCORGANIZATION('SM_APP','SpecMismatch Platform',$,$,$);
+#10= IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,0.0001,#20,#21);
+#11= IFCUNITASSIGNMENT((#12,#13,#14));
+#12= IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);
+#13= IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
+#14= IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);
+
+/* Spatial Hierarchy */
+#20= IFCAXIS2PLACEMENT3D(#22,$,$);
+#21= IFCDIRECTION((0.,1.,0.));
+#22= IFCCARTESIANPOINT((0.,0.,0.));
+
+#30= IFCBUILDING('0YvctV$2r0mvhZiqdgnRVj',#2,'Duplex Apartment',$,$,#31,$,'Duplex Residence',.ELEMENT.,$,$,$);
+#31= IFCLOCALPLACEMENT($,#20);
+
+/* Floors: Ground Floor (L0) and Upper Floor (L1) */
+#100= IFCBUILDINGSTOREY('1yUq7eG0z33vV7W8WJ8G7P',#2,'Ground Floor (L0)',$,$,#101,$,'Level 0',.ELEMENT.,0.0);
+#101= IFCLOCALPLACEMENT(#31,#20);
+
+#150= IFCBUILDINGSTOREY('2yUq7eG0z33vV7W8WJ8G8Q',#2,'Upper Floor (L1)',$,$,#151,$,'Level 1',.ELEMENT.,3200.0);
+#152= IFCCARTESIANPOINT((0.,0.,3200.));
+#153= IFCAXIS2PLACEMENT3D(#152,$,$);
+#151= IFCLOCALPLACEMENT(#31,#153);
+
+/* Materials */
+#501= IFCMATERIAL('Concrete M30 Grade');
+#502= IFCMATERIAL('Structural Steel A992');
+#503= IFCMATERIAL('Kiln-Fired Clay Brick Masonry');
+#504= IFCMATERIAL('Double Glazed Low-E Architectural Glass');
+#505= IFCMATERIAL('Glulam Timber Beam GL28c');
+
+/* Ground Floor Elements: Columns (Concrete and Steel), Slabs, Brick Exterior Walls, Glazing */
+#201= IFCCOLUMN('COL-G01',#2,'Exterior Column COL-G01',$,$,#301,$,'COL-G01');
+#202= IFCCOLUMN('COL-G02',#2,'Interior Steel Column COL-G02',$,$,#302,$,'COL-G02');
+#203= IFCCOLUMN('COL-G03',#2,'Interior Steel Column COL-G03',$,$,#303,$,'COL-G03');
+#204= IFCCOLUMN('COL-G04',#2,'Exterior Column COL-G04',$,$,#304,$,'COL-G04');
+
+#210= IFCCARTESIANPOINT((-6000.,-4000.,0.));
+#211= IFCAXIS2PLACEMENT3D(#210,$,$);
+#301= IFCLOCALPLACEMENT(#101,#211);
+
+#220= IFCCARTESIANPOINT((-2000.,-4000.,0.));
+#221= IFCAXIS2PLACEMENT3D(#220,$,$);
+#302= IFCLOCALPLACEMENT(#101,#221);
+
+#230= IFCCARTESIANPOINT((2000.,-4000.,0.));
+#231= IFCAXIS2PLACEMENT3D(#230,$,$);
+#303= IFCLOCALPLACEMENT(#101,#231);
+
+#240= IFCCARTESIANPOINT((6000.,-4000.,0.));
+#241= IFCAXIS2PLACEMENT3D(#240,$,$);
+#304= IFCLOCALPLACEMENT(#101,#241);
+
+/* Beams */
+#250= IFCBEAM('BM-G01',#2,'Longitudinal Perimeter Beam BM-G01',$,$,#351,$,'BM-G01');
+#251= IFCBEAM('BM-G02',#2,'Interior Steel Transfer Girder BM-G02',$,$,#352,$,'BM-G02');
+
+#260= IFCCARTESIANPOINT((0.,-4000.,3000.));
+#261= IFCAXIS2PLACEMENT3D(#260,$,$);
+#351= IFCLOCALPLACEMENT(#101,#261);
+
+#270= IFCCARTESIANPOINT((0.,0.,3000.));
+#271= IFCAXIS2PLACEMENT3D(#270,$,$);
+#352= IFCLOCALPLACEMENT(#101,#271);
+
+/* Slabs */
+#280= IFCSLAB('SLAB-G01',#2,'Ground Floor Suspended Slab',$,$,#381,$,'SLAB-G01',.FLOOR.);
+#281= IFCCARTESIANPOINT((0.,0.,0.));
+#282= IFCAXIS2PLACEMENT3D(#281,$,$);
+#381= IFCLOCALPLACEMENT(#101,#282);
+
+/* Walls: Brick Masonry West Core Wall & East Concrete Wall */
+#290= IFCWALLSTANDARDCASE('WALL-W01',#2,'West Clay Brick Shear Wall',$,$,#391,$,'WALL-W01');
+#291= IFCCARTESIANPOINT((-6000.,0.,0.));
+#292= IFCAXIS2PLACEMENT3D(#291,$,$);
+#391= IFCLOCALPLACEMENT(#101,#292);
+
+#295= IFCWALLSTANDARDCASE('WALL-E01',#2,'East Reinforced Concrete Core Wall',$,$,#395,$,'WALL-E01');
+#296= IFCCARTESIANPOINT((6000.,0.,0.));
+#297= IFCAXIS2PLACEMENT3D(#296,$,$);
+#395= IFCLOCALPLACEMENT(#101,#297);
+
+/* Windows: Double-Glazed Curtain Wall */
+#310= IFCWINDOW('WIN-N01',#2,'North Glazed Curtain Wall',$,$,#411,$,'WIN-N01',1800.,2400.);
+#311= IFCCARTESIANPOINT((0.,-4100.,1000.));
+#312= IFCAXIS2PLACEMENT3D(#311,$,$);
+#411= IFCLOCALPLACEMENT(#101,#312);
+
+/* Upper Floor Elements: Columns and Glulam Timber Roof Diaphragm */
+#420= IFCCOLUMN('COL-U01',#2,'Upper Level Column COL-U01',$,$,#421,$,'COL-U01');
+#422= IFCCARTESIANPOINT((-6000.,-4000.,0.));
+#423= IFCAXIS2PLACEMENT3D(#422,$,$);
+#421= IFCLOCALPLACEMENT(#151,#423);
+
+#450= IFCSLAB('ROOF-01',#2,'Engineered Glulam Timber Roof Diaphragm',$,$,#451,$,'ROOF-01',.ROOF.);
+#452= IFCCARTESIANPOINT((0.,0.,3200.));
+#453= IFCAXIS2PLACEMENT3D(#452,$,$);
+#451= IFCLOCALPLACEMENT(#151,#453);
+
+/* Material Associations */
+#601= IFCRELASSOCIATESMATERIAL('REL-MAT-01',#2,$,$,(#201,#204,#250,#280,#295,#420),#501);
+#602= IFCRELASSOCIATESMATERIAL('REL-MAT-02',#2,$,$,(#202,#203,#251),#502);
+#603= IFCRELASSOCIATESMATERIAL('REL-MAT-03',#2,$,$,(#290),#503);
+#604= IFCRELASSOCIATESMATERIAL('REL-MAT-04',#2,$,$,(#310),#504);
+#605= IFCRELASSOCIATESMATERIAL('REL-MAT-05',#2,$,$,(#450),#505);
+
+ENDSEC;
+END-ISO-10303-21;

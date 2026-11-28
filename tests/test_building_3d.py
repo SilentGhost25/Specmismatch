@@ -147,6 +147,21 @@ def test_3d_api_endpoints():
     assert sdata["specified_material"] == "M30"
     assert sdata["proposed_material"] == "M25"
 
+    # 6. IFC Benchmarks & Ingestion
+    res_bench = client.get("/api/projects/benchmarks/ifc")
+    assert res_bench.status_code == 200
+    assert any(b["id"] == "duplex_apartment" for b in res_bench.json()["benchmarks"])
+
+    res_ifc = client.post(
+        "/api/projects/demo/runs/run-demo/3d/import-ifc",
+        json={"benchmark_id": "duplex_apartment"},
+    )
+    assert res_ifc.status_code == 200
+    ifc_data = res_ifc.json()
+    assert ifc_data["building_name"] == "buildingSMART Duplex Apartment"
+    assert ifc_data["story_count"] == 2
+    assert len(ifc_data["components"]) >= 10
+
 
 def test_dynamic_twin_changes_shape_by_run_and_file():
     """Verify that different files and runs produce distinct 3D models with different shapes and components."""

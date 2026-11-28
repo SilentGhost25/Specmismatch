@@ -30,6 +30,7 @@ from ...core.building_3d import (
     simulate_material_substitution,
     simulate_what_if_scenario,
 )
+from ...core.ifc_parser import ifc_to_building_model_3d, parse_ifc_file, parse_ifc_string
 
 router = APIRouter(prefix="/api/projects", tags=["3d_building"])
 
@@ -47,6 +48,11 @@ class WhatIfRequest(BaseModel):
     proposed_material: str | None = None
     proposed_depth_mm: float | None = None
     proposed_width_mm: float | None = None
+
+
+class ImportIfcRequest(BaseModel):
+    benchmark_id: str | None = Field(default="duplex_apartment", description="Pre-loaded openBIM benchmark dataset ID")
+    ifc_content: str | None = Field(default=None, description="Raw IFC STEP ISO-10303-21 string content")
 
 
 def _find_run_dir(project_id: str, run_id: str) -> Path | None:
@@ -108,6 +114,53 @@ def get_materials_catalog() -> dict:
     }
 
 
+@router.get("/benchmarks/ifc")
+def list_ifc_benchmarks() -> dict:
+    """List available certified openBIM IFC benchmark models."""
+    bench_dir = DATA_DIR / "benchmarks"
+    benchmarks = [
+        {
+            "id": "duplex_apartment",
+            "name": "buildingSMART Duplex Apartment (IFC2x3)",
+            "description": "Standard openBIM 2-storey residential benchmark containing structural framing, exterior walls, and certified materials.",
+            "filename": "duplex_apartment.ifc",
+            "available": (bench_dir / "duplex_apartment.ifc").exists(),
+        }
+    ]
+    return {"benchmarks": benchmarks}
+
+
+@router.post("/{project_id}/runs/{run_id}/3d/import-ifc")
+def import_ifc_model(project_id: str, run_id: str, req: ImportIfcRequest) -> dict:
+    """Ingest a real openBIM IFC model directly into the 3D building twin.
+
+    Parses STEP ISO-10303-21 entities, building storeys, coordinate geometry,
+    and material relationships without requiring external C++ tools.
+    """
+    ifc_model = None
+    if req.ifc_content:
+        ifc_model = parse_ifc_string(req.ifc_content)
+    elif req.benchmark_id:
+        bench_path = DATA_DIR / "benchmarks" / f"{req.benchmark_id}.ifc"
+        if not bench_path.exists():
+            raise HTTPException(status_code=404, detail=f"Benchmark {req.benchmark_id} not found at {bench_path}")
+        ifc_model = parse_ifc_file(bench_path)
+    else:
+        raise HTTPException(status_code=400, detail="Must provide either benchmark_id or ifc_content")
+
+    model_3d = ifc_to_building_model_3d(ifc_model, project_id=project_id, run_id=run_id)
+
+    # Persist model cache into run directory if available
+    rdir = _find_run_dir(project_id, run_id)
+    if rdir and rdir.exists():
+        try:
+            (rdir / "building_model_3d.json").write_text(json.dumps(model_3d.model_dump(), indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
+    return model_3d.model_dump()
+
+
 @router.get("/{project_id}/runs/{run_id}/3d/model")
 def get_building_3d_model(
     project_id: str,
@@ -120,6 +173,16 @@ def get_building_3d_model(
     slabs, columns, girders, and walls with physical coordinates, drawing provenance,
     and defect markers.
     """
+    rdir = _find_run_dir(project_id, run_id)
+    if rdir:
+        cached_file = rdir / "building_model_3d.json"
+        if cached_file.exists():
+            try:
+                cached_data = json.loads(cached_file.read_text(encoding="utf-8"))
+                return cached_data
+            except Exception:
+                pass
+
     facts = _load_run_facts(project_id, run_id)
     findings = _load_run_findings(project_id, run_id)
     model = build_building_3d_from_facts(project_id=project_id, run_id=run_id, facts=facts, findings=findings)

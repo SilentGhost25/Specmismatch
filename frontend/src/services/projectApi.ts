@@ -176,4 +176,24 @@ export const projectApi = {
     if (!res.ok) throw new Error('Failed to run what-if simulation');
     return res.json();
   },
+
+  async listIfcBenchmarks(): Promise<{ benchmarks: Array<{ id: string; name: string; description: string; filename: string; available: boolean }> }> {
+    const res = await fetch(`${API_BASE}/benchmarks/ifc`, { headers: authHeaders() });
+    if (!res.ok) throw new Error('Failed to load IFC benchmarks');
+    return res.json();
+  },
+
+  async importIfcModel(
+    projectId: string,
+    runId: string,
+    payload: { benchmark_id?: string; ifc_content?: string }
+  ): Promise<any> {
+    const res = await fetch(`${API_BASE}/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/3d/import-ifc`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('Failed to import openBIM IFC model');
+    return res.json();
+  },
 };

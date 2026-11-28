@@ -108,13 +108,25 @@ def main() -> int:
     print(f"{BOLD}{CYAN}======================================================================{RESET}")
     print(f"{YELLOW}Press Ctrl+C to terminate both servers cleanly.{RESET}\n")
 
-    # Pre-flight check
+    # Pre-flight check & automatic freshness verification
     if not (FRONTEND_DIR / "node_modules").exists():
         print(f"{YELLOW}[WARN] frontend/node_modules not found. Running npm install...{RESET}")
         subprocess.run(["npm", "install"], cwd=str(FRONTEND_DIR), shell=True, check=True)
 
-    if not (FRONTEND_DIR / "dist").exists():
-        print(f"{CYAN}[BUILD] Compiling modern Industrial Precision Glass & Radix UI frontend assets...{RESET}")
+    rebuild_needed = (
+        not (FRONTEND_DIR / "dist" / "index.html").exists()
+        or "--build" in sys.argv
+        or "--rebuild" in sys.argv
+    )
+    if not rebuild_needed and (FRONTEND_DIR / "dist" / "index.html").exists():
+        dist_mtime = (FRONTEND_DIR / "dist" / "index.html").stat().st_mtime
+        for p in (FRONTEND_DIR / "src").rglob("*"):
+            if p.is_file() and p.stat().st_mtime > dist_mtime:
+                rebuild_needed = True
+                break
+
+    if rebuild_needed:
+        print(f"{CYAN}[BUILD] Compiling updated Industrial Precision Glass & Radix UI frontend assets...{RESET}")
         subprocess.run(["npm", "run", "build"], cwd=str(FRONTEND_DIR), shell=True, check=True)
 
     # 1. Start FastAPI Backend

@@ -6,6 +6,13 @@
     starts both services, streams telemetry, and terminates cleanly on Ctrl+C.
 #>
 
+[CmdletBinding()]
+param(
+    [switch]$Rebuild,
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$RemainingArgs
+)
+
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
@@ -17,5 +24,10 @@ if (Test-Path "$ScriptDir\.venv\Scripts\python.exe") {
     $PythonBin = "C:\Python314\python.exe"
 }
 
-# Run the unified dual runner
-& $PythonBin "$ScriptDir\run.py" $args
+$AllArgs = @()
+if ($Rebuild) { $AllArgs += "--rebuild" }
+if ($RemainingArgs) { $AllArgs += $RemainingArgs }
+
+Write-Host ">>> Starting SpecMismatch from $ScriptDir with $PythonBin" -ForegroundColor Cyan
+Set-Location $ScriptDir
+& $PythonBin "$ScriptDir\run.py" @AllArgs

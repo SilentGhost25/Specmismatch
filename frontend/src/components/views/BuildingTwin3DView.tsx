@@ -19,6 +19,11 @@ import {
   ArrowRight,
   ShieldAlert,
   Hammer,
+  Plus,
+  Minus,
+  Grid3X3,
+  Focus,
+  Camera,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { projectApi } from '../../services/projectApi';
@@ -76,6 +81,56 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
 
   const sceneRef = useRef<THREE.Scene | null>(null);
   const meshMapRef = useRef<Map<string, THREE.Mesh>>(new Map());
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const sphericalRef = useRef<THREE.Spherical | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const [wireframeVisible, setWireframeVisible] = useState(true);
+
+  const handleZoom = (delta: number) => {
+    if (!cameraRef.current || !sphericalRef.current) return;
+    sphericalRef.current.radius = Math.max(8, Math.min(80, sphericalRef.current.radius + delta));
+    cameraRef.current.position.setFromSpherical(sphericalRef.current);
+    cameraRef.current.lookAt(0, 3.5, 0);
+  };
+
+  const handleResetCamera = () => {
+    if (!cameraRef.current || !sphericalRef.current) return;
+    sphericalRef.current.set(38, Math.PI / 3.2, Math.PI / 4.2);
+    cameraRef.current.position.setFromSpherical(sphericalRef.current);
+    cameraRef.current.lookAt(0, 3.5, 0);
+  };
+
+  const handleToggleWireframe = () => {
+    setWireframeVisible((prev) => {
+      const next = !prev;
+      meshMapRef.current.forEach((mesh) => {
+        mesh.children.forEach((child) => {
+          if (child instanceof THREE.LineSegments) {
+            child.visible = next;
+          }
+        });
+      });
+      return next;
+    });
+  };
+
+  const handleFocusSelected = () => {
+    if (!selectedComp || !cameraRef.current || !sphericalRef.current) return;
+    sphericalRef.current.radius = 16;
+    cameraRef.current.position.set(selectedComp.x + 10, selectedComp.y + 8, selectedComp.z + 10);
+    cameraRef.current.lookAt(selectedComp.x, selectedComp.y, selectedComp.z);
+  };
+
+  const handleCaptureSnapshot = () => {
+    if (!rendererRef.current || !sceneRef.current || !cameraRef.current) return;
+    rendererRef.current.render(sceneRef.current, cameraRef.current);
+    const dataUrl = rendererRef.current.domElement.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `specmismatch-twin-${Date.now()}.png`;
+    a.click();
+    toast.success('3D digital twin viewport snapshot downloaded');
+  };
 
   // 1. Fetch 3D Multi-Floor Building Model
   useEffect(() => {
@@ -160,12 +215,14 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
     camera.position.set(18, 16, 24);
     camera.lookAt(0, 3.5, 0);
+    cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     mountRef.current.innerHTML = '';
     mountRef.current.appendChild(renderer.domElement);
+    rendererRef.current = renderer;
 
     // Build Meshes
     meshMapRef.current.clear();
@@ -242,6 +299,7 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
     let isDragging = false;
     let prevMouse = { x: 0, y: 0 };
     let spherical = new THREE.Spherical(38, Math.PI / 3.2, Math.PI / 4.2);
+    sphericalRef.current = spherical;
 
     const onMouseDown = (e: MouseEvent) => {
       isDragging = true;
@@ -577,13 +635,13 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
           {/* Top Floating HUD: Model Mode Badge & Material Explorer */}
           <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2">
             {/* Model Mode Pill */}
-            <div className="liquid-glass-elevated border border-white/[0.14] rounded-xl px-3 py-1.5 flex items-center space-x-2 shadow-lg">
-              <span className={`w-2 h-2 rounded-full ${
+            <div className="aurora-card border border-white/[0.12] rounded-xl px-3 py-1.5 flex items-center space-x-2 shadow-lg">
+              <span className={`port-dot ${
                 model?.model_mode === 'extracted'
-                  ? 'bg-emerald-400 animate-pulse'
+                  ? 'port-dot-emerald animate-pulse'
                   : model?.model_mode === 'partial'
-                  ? 'bg-amber-400'
-                  : 'bg-cyan-400'
+                  ? 'port-dot-gold'
+                  : 'port-dot-cyan'
               }`} />
               <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-white">
                 {model?.model_mode === 'extracted'
@@ -595,33 +653,34 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
             </div>
 
             {/* Material Explorer Category Filter */}
-            <div className="liquid-glass-elevated border border-white/[0.14] rounded-xl px-2 py-1 flex items-center space-x-1 shadow-lg font-mono text-[10px]">
+            <div className="aurora-card border border-white/[0.12] rounded-xl px-2 py-1 flex items-center space-x-1 shadow-lg font-mono text-[10px]">
               <span className="text-slate-400 font-bold px-1.5">Materials:</span>
               {[
-                { id: 'all', label: 'All' },
-                { id: 'concrete', label: 'Concrete' },
-                { id: 'steel', label: 'Steel' },
-                { id: 'glass', label: 'Glass' },
-                { id: 'brick', label: 'Brick' },
-                { id: 'timber', label: 'Timber' },
+                { id: 'all', label: 'All', dot: 'bg-white' },
+                { id: 'concrete', label: 'Concrete', dot: 'bg-slate-400' },
+                { id: 'steel', label: 'Steel', dot: 'bg-sky-400' },
+                { id: 'glass', label: 'Glass', dot: 'bg-cyan-300' },
+                { id: 'brick', label: 'Brick', dot: 'bg-amber-600' },
+                { id: 'timber', label: 'Timber', dot: 'bg-amber-400' },
               ].map((m) => (
                 <button
                   key={m.id}
                   onClick={() => setSelectedMaterialFilter(m.id)}
-                  className={`px-2 py-0.5 rounded-lg font-bold transition-all ${
+                  className={`flex items-center space-x-1 px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                     selectedMaterialFilter === m.id
-                      ? 'bg-cyan-500/30 text-cyan-200 border border-cyan-400/50 shadow-[0_0_8px_rgba(0,210,238,0.3)]'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                      ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 shadow-[0_0_8px_rgba(0,210,238,0.25)]'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05] border border-transparent'
                   }`}
                 >
-                  {m.label}
-                  {model?.material_distribution?.[m.id] ? ` (${model.material_distribution[m.id]})` : ''}
+                  <span className={`w-1.5 h-1.5 rounded-full ${m.dot}`} />
+                  <span>{m.label}</span>
+                  {model?.material_distribution?.[m.id] ? <span className="opacity-70">({model.material_distribution[m.id]})</span> : ''}
                 </button>
               ))}
 
               <button
                 onClick={() => setIsolateMaterial(!isolateMaterial)}
-                className={`ml-1 px-2 py-0.5 rounded-lg font-bold transition-all border ${
+                className={`ml-1 px-2.5 py-1 rounded-lg font-bold transition-all border cursor-pointer ${
                   isolateMaterial
                     ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-[0_0_8px_rgba(245,158,11,0.3)]'
                     : 'border-white/[0.1] text-slate-400 hover:text-white'
@@ -630,6 +689,104 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
               >
                 {isolateMaterial ? 'Isolated' : 'Isolate'}
               </button>
+            </div>
+          </div>
+
+          {/* Floating Vertical Canvas Toolbar Spine (Matching Studio Reference) */}
+          <div className="absolute top-4 right-4 z-20 studio-vertical-spine flex flex-col items-center space-y-1 shadow-2xl">
+            <button
+              onClick={() => handleZoom(-4)}
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+              title="Zoom In (+)"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => handleZoom(4)}
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+              title="Zoom Out (-)"
+            >
+              <Minus className="w-4 h-4" />
+            </button>
+            <div className="w-4 h-[1px] bg-white/[0.08] my-0.5" />
+            <button
+              onClick={handleToggleWireframe}
+              className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                wireframeVisible
+                  ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-400/40 shadow-sm'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.08]'
+              }`}
+              title="Toggle Component Wireframes"
+            >
+              <Grid3X3 className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleResetCamera}
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+              title="Reset View Perspective"
+            >
+              <Eye className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleFocusSelected}
+              disabled={!selectedComp}
+              className="w-8 h-8 rounded-xl flex items-center justify-center disabled:opacity-30 text-slate-300 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+              title={selectedComp ? `Focus on ${selectedComp.id}` : 'Select a component to focus'}
+            >
+              <Focus className="w-4 h-4" />
+            </button>
+            <div className="w-4 h-[1px] bg-white/[0.08] my-0.5" />
+            <button
+              onClick={handleCaptureSnapshot}
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+              title="Download Viewport Snapshot"
+            >
+              <Camera className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Floating Bottom Studio Dock (Matching Studio Reference Bottom Control Bar) */}
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 studio-bottom-dock flex items-center space-x-3 shadow-2xl font-mono text-[11px]">
+            <div className="flex items-center space-x-1">
+              {[
+                { id: 'all' as const, label: 'All Floors' },
+                { id: 0 as const, label: 'L0 Ground' },
+                { id: 1 as const, label: 'L1 Floor' },
+                { id: 2 as const, label: 'L2 Upper' },
+                { id: 3 as const, label: 'L3 Roof' },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  onClick={() => setSelectedFloor(f.id)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                    selectedFloor === f.id
+                      ? 'studio-btn-white'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="h-4 w-[1px] bg-white/[0.12]" />
+
+            <div className="flex items-center space-x-2 px-1">
+              <Layers className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="text-[10px] text-slate-300 uppercase font-bold tracking-wider">Explode</span>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={explodeFactor}
+                onChange={(e) => setExplodeFactor(parseFloat(e.target.value))}
+                className="w-20 accent-cyan-400 cursor-pointer"
+                title="Axonometric floor explosion"
+              />
+              <span className="text-[10px] text-cyan-300 font-bold w-7 text-right">
+                {Math.round(explodeFactor * 100)}%
+              </span>
             </div>
           </div>
 
@@ -725,31 +882,31 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
 
           {/* Whole-Building Commercial & BOQ Totals Card (Bottom-Right of Canvas) */}
           {model?.boq_totals && (
-            <div className="absolute top-4 right-4 bento-card p-4 text-xs font-mono select-none shadow-2xl border border-white/[0.12] max-w-xs animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="absolute bottom-6 right-6 aurora-card p-3.5 text-xs font-mono select-none shadow-2xl border border-white/[0.1] max-w-[260px] animate-in fade-in slide-in-from-bottom-2 duration-200">
               <div className="text-[10px] text-slate-400 uppercase tracking-wider font-bold flex items-center justify-between pb-2 border-b border-white/[0.08]">
                 <span className="flex items-center space-x-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-                  <span>Building BOQ Takeoff</span>
+                  <span className="port-dot port-dot-emerald animate-pulse" />
+                  <span>BOQ Summary</span>
                 </span>
                 <span className="text-emerald-300 font-extrabold text-sm font-mono tracking-tight">
                   ${Math.round(model.boq_totals.total_specified_cost_usd).toLocaleString()}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px] text-slate-300 pt-2">
-                <div className="liquid-glass-subtle p-2 rounded-xl border border-white/[0.06]">
-                  <span className="text-slate-400 text-[10px] block uppercase">Concrete</span>
+              <div className="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[11px] text-slate-300 pt-2">
+                <div className="bg-black/40 p-1.5 rounded-lg border border-white/[0.05]">
+                  <span className="text-slate-400 text-[9px] block uppercase">Concrete</span>
                   <span className="font-bold text-white text-xs">{model.boq_totals.total_concrete_m3} m³</span>
                 </div>
-                <div className="liquid-glass-subtle p-2 rounded-xl border border-white/[0.06]">
-                  <span className="text-slate-400 text-[10px] block uppercase">Rebar Steel</span>
+                <div className="bg-black/40 p-1.5 rounded-lg border border-white/[0.05]">
+                  <span className="text-slate-400 text-[9px] block uppercase">Rebar Steel</span>
                   <span className="font-bold text-white text-xs">{model.boq_totals.total_rebar_tonnes} T</span>
                 </div>
-                <div className="liquid-glass-subtle p-2 rounded-xl border border-white/[0.06]">
-                  <span className="text-slate-400 text-[10px] block uppercase">CO₂e Embodied</span>
+                <div className="bg-black/40 p-1.5 rounded-lg border border-white/[0.05]">
+                  <span className="text-slate-400 text-[9px] block uppercase">CO₂e</span>
                   <span className="font-bold text-cyan-300 text-xs">{Math.round(model.boq_totals.total_embodied_carbon_kg / 1000)} T</span>
                 </div>
-                <div className="liquid-glass-subtle p-2 rounded-xl border border-white/[0.06]">
-                  <span className="text-slate-400 text-[10px] block uppercase">Risk Exposure</span>
+                <div className="bg-black/40 p-1.5 rounded-lg border border-white/[0.05]">
+                  <span className="text-slate-400 text-[9px] block uppercase">Exposure</span>
                   <span className="font-bold text-rose-400 text-xs">${Math.round(model.boq_totals.estimated_rework_exposure_usd).toLocaleString()}</span>
                 </div>
               </div>
@@ -760,11 +917,11 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
         {/* =========================================================================
             RIGHT STUDIO PANEL (CONTEXT-AWARE PER ACTIVE MODE)
             ========================================================================= */}
-        <div className="liquid-glass border-l border-white/[0.08] p-4 pb-24 h-full min-h-0 max-h-full overflow-y-auto overscroll-contain space-y-4 font-sans select-text scrollbar-thin">
+        <div className="aurora-card border-l border-white/[0.08] p-4 pb-24 h-full min-h-0 max-h-full overflow-y-auto overscroll-contain space-y-4 font-sans select-text scrollbar-thin">
           {/* MODE 1: 3D DIGITAL TWIN COMPONENT INSPECTOR */}
           {mainMode === 'twin' && selectedComp && (
             <>
-              <div className="border-b border-white/[0.08] pb-3">
+              <div className="border-b border-white/[0.08] pb-3 aurora-header-glow pt-1">
                 <div className="flex items-center justify-between">
                   <span className="glass-badge bg-cyan-500/15 border-cyan-400/30 text-cyan-300">
                     {selectedComp.type.toUpperCase()} · {selectedComp.floor_name}
@@ -879,12 +1036,18 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
           {/* MODE 2: REVISION INTELLIGENCE DIFFERENTIAL STUDIO */}
           {mainMode === 'revisions' && (
             <div className="space-y-4 pb-20">
-              <div className="border-b border-white/[0.08] pb-3">
+              <div className="border-b border-white/[0.08] pb-3 aurora-header-glow pt-1">
                 <span className="glass-badge bg-amber-500/20 border-amber-500/40 text-amber-300 flex items-center space-x-1 w-max">
                   <GitCompare className="w-3 h-3 text-amber-400" />
                   <span>Revision Intelligence</span>
                 </span>
-                <h2 className="text-base font-bold text-white mt-2 font-mono">Rev A (Tender) ↔ Rev B (Addendum)</h2>
+                <div className="flex items-center justify-between mt-2">
+                  <h2 className="text-base font-bold text-white font-mono">Rev A (Tender) ↔ Rev B (Addendum)</h2>
+                  <div className="flex items-center space-x-1">
+                    <span className="presence-tag presence-tag-gold">Paul</span>
+                    <span className="presence-tag presence-tag-cyan">Kate</span>
+                  </div>
+                </div>
                 <p className="text-xs text-slate-400 mt-0.5 font-mono">
                   Autonomous 3D change detection & downstream impact propagation
                 </p>
@@ -975,14 +1138,17 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
           {/* MODE 3: WHAT-IF CONSTRUCTION SIMULATOR STUDIO */}
           {mainMode === 'whatif' && selectedComp && (
             <div className="space-y-4 pb-20">
-              <div className="border-b border-white/[0.08] pb-3">
+              <div className="border-b border-white/[0.08] pb-3 aurora-header-glow pt-1">
                 <span className="glass-badge bg-purple-500/20 border-purple-500/40 text-purple-300 flex items-center space-x-1 w-max">
                   <Sliders className="w-3 h-3 text-purple-400" />
                   <span>Construction Simulator</span>
                 </span>
-                <h2 className="text-base font-bold text-white mt-2 font-mono">
-                  What-If: {selectedComp.id} ({selectedComp.label})
-                </h2>
+                <div className="flex items-center justify-between mt-2">
+                  <h2 className="text-base font-bold text-white font-mono">
+                    What-If: {selectedComp.id} ({selectedComp.label})
+                  </h2>
+                  <span className="presence-tag presence-tag-pink">Mario</span>
+                </div>
                 <p className="text-xs text-slate-400 mt-0.5 font-mono">
                   Predict engineering, code & commercial consequences of site changes
                 </p>
@@ -1072,9 +1238,10 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
               <button
                 onClick={handleRunWhatIfSimulation}
                 disabled={simulating}
-                className="w-full glass-btn-primary font-mono text-xs font-bold py-2.5 rounded-xl shadow-lg transition-all disabled:opacity-50"
+                className="w-full studio-btn-generate font-mono text-xs font-bold py-2.5 rounded-full flex items-center justify-center space-x-2 shadow-lg cursor-pointer transition-all disabled:opacity-50"
               >
-                {simulating ? 'Simulating Change Consequences...' : 'Simulate Change & Propagate Impacts'}
+                <Sliders className="w-3.5 h-3.5" />
+                <span>{simulating ? 'Simulating Differential Physics...' : 'Simulate Change & Propagate Impacts'}</span>
               </button>
 
               {/* What-If Output Card */}

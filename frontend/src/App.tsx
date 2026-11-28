@@ -35,7 +35,7 @@ export const App: React.FC = () => {
   const isBlueprintMode = viewMode === 'blueprint';
 
   return (
-    <div className="relative flex flex-col h-screen w-screen overflow-hidden designer-canvas-base text-slate-100 select-none">
+    <div className="relative flex flex-col h-screen w-screen overflow-hidden bg-studio-dots text-slate-100 select-none">
       {/* =========================================================================
           DESIGNER STUDIO ATMOSPHERIC LIGHTING & PRECISION MESH
           ========================================================================= */}

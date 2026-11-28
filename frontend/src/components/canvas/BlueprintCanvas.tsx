@@ -297,13 +297,13 @@ export const BlueprintCanvas: React.FC = () => {
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
           onWheel={handleWheel}
-          className="relative flex-1 h-full bg-blueprint-grid overflow-hidden cursor-crosshair"
+          className="relative flex-1 h-full bg-studio-dots overflow-hidden cursor-crosshair"
         >
           <CanvasControls />
 
           {/* Explainability Lens Layer Bar (Top Right of Canvas) */}
           {runId && (
-            <div className="absolute top-4 right-4 z-20 flex flex-wrap items-center gap-1.5 liquid-glass-elevated border border-white/[0.12] rounded-2xl p-2 shadow-2xl text-[10px] font-mono">
+            <div className="absolute top-4 right-4 z-20 flex flex-wrap items-center gap-1.5 aurora-card border border-white/[0.12] rounded-2xl p-2 shadow-2xl text-[10px] font-mono">
               <span className="text-slate-400 px-1.5 flex items-center space-x-1 font-bold">
                 <Layers className="w-3.5 h-3.5 text-cyan-400" />
                 <span>AI Lens:</span>

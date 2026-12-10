@@ -2,7 +2,11 @@
 from fastapi.testclient import TestClient
 
 from specmismatch.api.app import app
-from specmismatch.core.lifecycle_sandbox import SandboxFaultInjection, run_lifecycle_simulation
+from specmismatch.core.lifecycle_sandbox import (
+    SandboxFaultInjection,
+    run_lifecycle_simulation,
+    run_year_horizon_scenario,
+)
 
 
 def test_lifecycle_sandbox_progression_and_resolution():
@@ -67,3 +71,22 @@ def test_lifecycle_sandbox_api_endpoint():
     assert res_custom.status_code == 200
     cdata = res_custom.json()
     assert cdata["stages"][1]["cumulative_rework_exposure_usd"] == 5000.0
+
+
+def test_year_horizon_scenario_and_endpoint():
+    res = run_year_horizon_scenario(project_id="y-p", run_id="y-r", preset="duplex_ifc")
+    assert res.geometry_coverage == "source_backed"
+    assert [cp.year for cp in res.unresolved_path] == [0, 1, 3, 5, 10]
+    assert [cp.year for cp in res.mitigated_path] == [0, 1, 3, 5, 10]
+    assert res.unresolved_path[-1].cost_exposure_usd.high > res.unresolved_path[0].cost_exposure_usd.base
+    assert res.mitigated_path[-1].cost_exposure_usd.base == 0.0
+
+    client = TestClient(app)
+    api_res = client.post(
+        "/api/projects/demo/runs/run-demo/3d/year-scenarios",
+        json={"preset": "commercial_3storey", "annual_escalation_pct": 5.0},
+    )
+    assert api_res.status_code == 200
+    body = api_res.json()
+    assert body["geometry_coverage"] == "approximate_from_2d"
+    assert len(body["unresolved_path"]) == 5

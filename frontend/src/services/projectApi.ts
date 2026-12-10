@@ -229,4 +229,27 @@ export const projectApi = {
     if (!res.ok) throw new Error('Failed to run lifecycle sandbox simulation');
     return res.json();
   },
+
+  async runYearHorizonScenario(
+    projectId: string,
+    runId: string,
+    payload: {
+      preset: 'commercial_3storey' | 'duplex_ifc' | 'active_run';
+      scenario_name?: string;
+      faults?: Array<Record<string, unknown>>;
+      annual_escalation_pct?: number;
+      inspection_cost_per_issue_usd?: number;
+    }
+  ): Promise<any> {
+    const res = await fetch(
+      `${API_BASE}/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/3d/year-scenarios`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!res.ok) throw new Error('Failed to run 0-10 year scenario');
+    return res.json();
+  },
 };

@@ -34,6 +34,7 @@ from ...core.ifc_parser import ifc_to_building_model_3d, parse_ifc_file, parse_i
 from ...core.lifecycle_sandbox import (
     SandboxFaultInjection,
     run_lifecycle_simulation,
+    run_year_horizon_scenario,
 )
 
 router = APIRouter(prefix="/api/projects", tags=["3d_building"])
@@ -63,6 +64,14 @@ class LifecycleSandboxRequest(BaseModel):
     preset: Literal["commercial_3storey", "duplex_ifc", "active_run"] = "commercial_3storey"
     faults: list[SandboxFaultInjection] | None = None
     resolve_all: bool = False
+
+
+class YearScenarioRequest(BaseModel):
+    preset: Literal["commercial_3storey", "duplex_ifc", "active_run"] = "commercial_3storey"
+    scenario_name: str = "Unresolved vs. Mitigated Path"
+    faults: list[SandboxFaultInjection] | None = None
+    annual_escalation_pct: float = 4.5
+    inspection_cost_per_issue_usd: float = 450.0
 
 
 def _find_run_dir(project_id: str, run_id: str) -> Path | None:
@@ -394,3 +403,37 @@ def simulate_lifecycle_sandbox(
         resolve_all=req.resolve_all,
     )
     return result.model_dump()
+
+
+@router.post("/{project_id}/runs/{run_id}/3d/year-scenarios")
+def simulate_year_horizon_scenario(
+    project_id: str,
+    run_id: str,
+    req: YearScenarioRequest,
+) -> dict:
+    """Run an isolated 0-10 year coordination scenario comparing Unresolved vs. Mitigated paths."""
+    base_model = None
+    if req.preset == "duplex_ifc":
+        bench_path = DATA_DIR / "benchmarks" / "duplex_apartment.ifc"
+        if not bench_path.exists():
+            raise HTTPException(status_code=404, detail="Duplex Apartment IFC benchmark not found")
+        ifc_model = parse_ifc_file(bench_path)
+        base_model = ifc_to_building_model_3d(ifc_model, project_id=project_id, run_id=run_id)
+    elif req.preset == "active_run":
+        facts = _load_run_facts(project_id, run_id)
+        findings = _load_run_findings(project_id, run_id)
+        base_model = build_building_3d_from_facts(project_id=project_id, run_id=run_id, facts=facts, findings=findings)
+    else:
+        base_model = generate_multi_floor_building_3d(project_id=project_id, run_id=run_id)
+
+    res = run_year_horizon_scenario(
+        project_id=project_id,
+        run_id=run_id,
+        preset=req.preset,
+        scenario_name=req.scenario_name,
+        base_model=base_model,
+        faults=req.faults,
+        annual_escalation_pct=req.annual_escalation_pct,
+        inspection_cost_per_issue_usd=req.inspection_cost_per_issue_usd,
+    )
+    return res.model_dump()

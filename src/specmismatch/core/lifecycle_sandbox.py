@@ -347,3 +347,206 @@ def run_lifecycle_simulation(
         faults=active_faults,
         stages=stages,
     )
+
+
+# ---------------------------------------------------------------------------
+# Versioned 0–10 Year Horizon Scenario Contract (Unresolved vs. Mitigated)
+# ---------------------------------------------------------------------------
+
+CoverageState = Literal["source_backed", "approximate_from_2d", "user_supplied", "unavailable"]
+
+
+class MetricRange(BaseModel):
+    low: float
+    base: float
+    high: float
+    unit: str
+    basis: Literal["source_derived", "user_assumption", "modeled_estimate", "unavailable"] = "modeled_estimate"
+    note: str = ""
+
+
+class ScenarioCheckpoint(BaseModel):
+    year: Literal[0, 1, 3, 5, 10]
+    milestone_label: str
+    phase_type: Literal["delivery", "operations"]
+    unresolved_count: int
+    impacted_components_count: int
+    cost_exposure_usd: MetricRange
+    carbon_delta_kg: MetricRange
+    coordination_summary: str
+    component_states: dict[str, SandboxStageComponentState] = Field(default_factory=dict)
+    events: list[SandboxStageEvent] = Field(default_factory=list)
+
+
+class YearHorizonScenarioResult(BaseModel):
+    scenario_id: str
+    scenario_name: str
+    model_version: str = "2.0.0-year-horizon"
+    project_id: str
+    run_id: str
+    preset: str
+    geometry_coverage: CoverageState
+    assumptions: dict[str, Any] = Field(default_factory=dict)
+    base_model: BuildingModel3D
+    unresolved_path: list[ScenarioCheckpoint] = Field(default_factory=list)
+    mitigated_path: list[ScenarioCheckpoint] = Field(default_factory=list)
+    disclaimer: str = (
+        "ILLUSTRATIVE SCENARIO ONLY: 0-10 year checkpoints model coordination, inspection, and "
+        "escalation assumptions from available documents. Does not predict structural failure, "
+        "code compliance, or replace SEOR review."
+    )
+
+
+def run_year_horizon_scenario(
+    project_id: str,
+    run_id: str,
+    preset: str = "commercial_3storey",
+    scenario_name: str = "Unresolved vs. Mitigated Path",
+    base_model: BuildingModel3D | None = None,
+    faults: list[SandboxFaultInjection] | None = None,
+    annual_escalation_pct: float = 4.5,
+    inspection_cost_per_issue_usd: float = 450.0,
+) -> YearHorizonScenarioResult:
+    """Compute comparable 0, 1, 3, 5, and 10-year checkpoints for Unresolved vs. Mitigated paths."""
+    model = base_model or generate_multi_floor_building_3d(project_id=project_id, run_id=run_id)
+    active_faults = [f.model_copy() for f in (faults if faults is not None else default_sandbox_faults(model))]
+
+    if preset == "duplex_ifc" or model.model_mode == "extracted":
+        coverage: CoverageState = "source_backed"
+    elif model.model_mode == "partial":
+        coverage = "approximate_from_2d"
+    else:
+        coverage = "approximate_from_2d"
+
+    checkpoints_years: list[tuple[Literal[0, 1, 3, 5, 10], str, Literal["delivery", "operations"]]] = [
+        (0, "Year 0 · Construction & Handover", "delivery"),
+        (1, "Year 1 · Defects Liability Period", "operations"),
+        (3, "Year 3 · Early Operations Audit", "operations"),
+        (5, "Year 5 · Mid-Cycle Inspection", "operations"),
+        (10, "Year 10 · Major Capital Review", "operations"),
+    ]
+
+    def build_path(mitigated: bool) -> list[ScenarioCheckpoint]:
+        path: list[ScenarioCheckpoint] = []
+        for yr, m_label, p_type in checkpoints_years:
+            comp_states: dict[str, SandboxStageComponentState] = {}
+            events: list[SandboxStageEvent] = []
+            impacted_set: set[str] = set()
+            defect_map: dict[str, SandboxFaultInjection] = {}
+            resolved_map: dict[str, SandboxFaultInjection] = {}
+
+            for flt in active_faults:
+                neighbors = _connected_neighbors(model, flt.component_id)
+                is_resolved = mitigated or flt.resolved
+                if is_resolved:
+                    resolved_map[flt.component_id] = flt
+                else:
+                    defect_map[flt.component_id] = flt
+                    impacted_set.update(neighbors)
+
+                # Cost compounds over time ONLY for unresolved issues under user escalation assumptions
+                esc_factor = (1.0 + annual_escalation_pct / 100.0) ** yr
+                base_cost = (0.0 if is_resolved else flt.rework_exposure_usd * esc_factor) + (
+                    0.0 if is_resolved or yr == 0 else inspection_cost_per_issue_usd * (1 if yr <= 3 else 2)
+                )
+                events.append(
+                    SandboxStageEvent(
+                        event_id=flt.fault_id,
+                        component_id=flt.component_id,
+                        fault_type=flt.fault_type,
+                        severity="low" if is_resolved else "high",
+                        title=flt.title or f"{flt.component_id}: {flt.fault_type}",
+                        detail=flt.description,
+                        impacted_components=[] if is_resolved else neighbors,
+                        rework_exposure_usd=round(base_cost, 2),
+                        carbon_delta_kg=0.0 if is_resolved else flt.carbon_delta_kg,
+                        resolved=is_resolved,
+                    )
+                )
+
+            for comp in model.components:
+                vis: ComponentVisualState = "normal"
+                mat_vis = dict(comp.material_visual or {})
+                note = f"Source material: {comp.specified_material}"
+                has_def = False
+                is_imp = False
+
+                if comp.id in resolved_map:
+                    vis = "resolved"
+                    note = f"Mitigated before Year {yr} ({resolved_map[comp.id].fault_id})"
+                elif comp.id in defect_map:
+                    vis = "defect"
+                    has_def = True
+                    note = f"Carried unresolved at Year {yr}: {defect_map[comp.id].title}"
+                elif comp.id in impacted_set:
+                    vis = "impacted"
+                    is_imp = True
+                    note = f"Connected member requiring inspection at Year {yr}"
+
+                comp_states[comp.id] = SandboxStageComponentState(
+                    component_id=comp.id,
+                    visual_state=vis,
+                    active_material=comp.specified_material,
+                    material_category=comp.material_category,
+                    material_visual=mat_vis,
+                    stage_note=note,
+                    has_defect=has_def,
+                    is_impacted=is_imp,
+                )
+
+            total_base = round(sum(e.rework_exposure_usd for e in events), 2)
+            total_carbon = round(sum(e.carbon_delta_kg for e in events), 1)
+            unresolved_cnt = sum(1 for e in events if not e.resolved)
+
+            summary = (
+                "All identified issues mitigated prior to handover; routine operations."
+                if unresolved_cnt == 0
+                else f"{unresolved_cnt} unresolved issue(s) carried into {m_label}; {len(impacted_set)} connected member(s) flagged for periodic inspection."
+            )
+
+            path.append(
+                ScenarioCheckpoint(
+                    year=yr,
+                    milestone_label=m_label,
+                    phase_type=p_type,
+                    unresolved_count=unresolved_cnt,
+                    impacted_components_count=len(impacted_set),
+                    cost_exposure_usd=MetricRange(
+                        low=round(total_base * 0.8, 2),
+                        base=total_base,
+                        high=round(total_base * 1.35, 2),
+                        unit="USD",
+                        basis="modeled_estimate",
+                        note=f"Includes {annual_escalation_pct}%/yr escalation & ${inspection_cost_per_issue_usd:.0f} inspection assumption",
+                    ),
+                    carbon_delta_kg=MetricRange(
+                        low=round(total_carbon * 0.85, 1),
+                        base=total_carbon,
+                        high=round(total_carbon * 1.15, 1),
+                        unit="kg CO2e",
+                        basis="modeled_estimate",
+                        note="A1-A3 material delta only; operational energy excluded",
+                    ),
+                    coordination_summary=summary,
+                    component_states=comp_states,
+                    events=events,
+                )
+            )
+        return path
+
+    return YearHorizonScenarioResult(
+        scenario_id=f"SCN-{project_id[:6]}-{run_id[:6]}",
+        scenario_name=scenario_name,
+        project_id=project_id,
+        run_id=run_id,
+        preset=preset,
+        geometry_coverage=coverage,
+        assumptions={
+            "annual_escalation_pct": annual_escalation_pct,
+            "inspection_cost_per_issue_usd": inspection_cost_per_issue_usd,
+            "carbon_boundary": "A1-A3 Cradle-to-Gate Material Delta",
+        },
+        base_model=model,
+        unresolved_path=build_path(mitigated=False),
+        mitigated_path=build_path(mitigated=True),
+    )

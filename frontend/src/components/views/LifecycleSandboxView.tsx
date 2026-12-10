@@ -92,13 +92,18 @@ interface LifecycleSimulationResult {
 interface LifecycleSandboxViewProps {
   projectId: string;
   runId: string;
+  initialPreset?: 'commercial_3storey' | 'duplex_ifc' | 'active_run';
 }
 
-export const LifecycleSandboxView: React.FC<LifecycleSandboxViewProps> = ({ projectId, runId }) => {
+export const LifecycleSandboxView: React.FC<LifecycleSandboxViewProps> = ({
+  projectId,
+  runId,
+  initialPreset = 'commercial_3storey',
+}) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const meshMapRef = useRef<Map<string, THREE.Mesh>>(new Map());
 
-  const [preset, setPreset] = useState<'commercial_3storey' | 'duplex_ifc' | 'active_run'>('commercial_3storey');
+  const [preset, setPreset] = useState<'commercial_3storey' | 'duplex_ifc' | 'active_run'>(initialPreset);
   const [simData, setSimData] = useState<LifecycleSimulationResult | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -369,6 +374,11 @@ export const LifecycleSandboxView: React.FC<LifecycleSandboxViewProps> = ({ proj
 
   const handleInjectFault = async () => {
     if (!simData) return;
+    const exists = simData.base_model.components.some((c) => c.id === newCompId);
+    if (!exists) {
+      toast.error(`Component ${newCompId} is not present in the active model.`);
+      return;
+    }
     const newFault: SandboxFaultInjection = {
       fault_id: `FLT-USER-${Date.now().toString().slice(-4)}`,
       stage: newFaultStage,
@@ -405,9 +415,9 @@ export const LifecycleSandboxView: React.FC<LifecycleSandboxViewProps> = ({ proj
       {/* Top Sandbox Toolbar */}
       <div className="h-14 liquid-glass border-b border-white/[0.12] px-4 flex items-center justify-between z-10 shrink-0 font-mono text-xs">
         <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-400/40 text-purple-200 font-bold">
-            <FlaskConical className="w-3.5 h-3.5 text-purple-300" />
-            <span>Isolated Lifecycle Sandbox</span>
+          <div className="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-blue-500/15 border border-blue-400/40 text-blue-200 font-semibold">
+            <FlaskConical className="w-3.5 h-3.5 text-blue-300" />
+            <span>Project Delivery Sandbox (Stages 1–5)</span>
           </div>
 
           <select
@@ -450,10 +460,10 @@ export const LifecycleSandboxView: React.FC<LifecycleSandboxViewProps> = ({ proj
 
           <button
             onClick={() => void runSimulation(preset, simData?.faults, true)}
-            className="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 border-emerald-500/40 flex items-center space-x-1.5 cursor-pointer"
+            className="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 border-emerald-500/40 flex items-center space-x-1.5 cursor-pointer"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Resolve All</span>
+            <span>Model All Mitigated</span>
           </button>
 
           <button
@@ -632,8 +642,17 @@ export const LifecycleSandboxView: React.FC<LifecycleSandboxViewProps> = ({ proj
                           : 'liquid-glass-subtle hover:border-white/20'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-white">{ev.component_id}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center space-x-1.5">
+                          <span className="font-bold text-white">{ev.component_id}</span>
+                          <span className={`text-[9px] px-1.5 py-0.5 rounded uppercase font-semibold border ${
+                            ev.event_id.startsWith('FLT-USER')
+                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                              : 'bg-blue-500/15 text-blue-300 border-blue-500/35'
+                          }`}>
+                            {ev.event_id.startsWith('FLT-USER') ? 'Hypothesis' : 'Sourced'}
+                          </span>
+                        </div>
                         <button
                           onClick={(e) => {
                             e.stopPropagation();

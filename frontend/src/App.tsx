@@ -36,49 +36,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="relative flex flex-col h-screen w-screen overflow-hidden designer-canvas-base text-slate-100 select-none">
-      {/* =========================================================================
-          DESIGNER STUDIO ATMOSPHERIC LIGHTING & PRECISION MESH
-          ========================================================================= */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        {/* Layer 1: Precision CAD Dot Drafting Grid with Soft Radial Vignette Mask */}
-        <div className="absolute inset-0 designer-grid-vignette opacity-80 pointer-events-none" />
-
-        {/* Layer 2: Tactile Physical Micro-Grain Overlay */}
-        <div className="absolute inset-0 designer-noise-overlay pointer-events-none" />
-
-        {/* Layer 3: Top Overhead Atmospheric Cyan Key Beam */}
-        <div
-          className="absolute -top-24 left-1/2 -translate-x-1/2 w-[1100px] h-[450px] pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse 65% 45% at 50% 0%, rgba(0, 210, 238, 0.17), transparent 75%)',
-          }}
-        />
-
-        {/* Layer 4: Upper-Right Indigo/Violet Aurora Twilight Accent */}
-        <div
-          className="absolute top-10 right-0 w-[800px] h-[600px] pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse 60% 50% at 85% 25%, rgba(99, 102, 241, 0.14), transparent 65%)',
-          }}
-        />
-
-        {/* Layer 5: Lower-Left Architectural Horizon Ground Bounce (Teal/Sky) */}
-        <div
-          className="absolute -bottom-20 left-10 w-[900px] h-[500px] pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse 70% 35% at 20% 95%, rgba(14, 165, 233, 0.12), transparent 70%)',
-          }}
-        />
-
-        {/* Layer 6: Subtle Lower-Right Warm Spec Amber Accent */}
-        <div
-          className="absolute bottom-0 right-10 w-[600px] h-[350px] pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse 50% 30% at 85% 90%, rgba(245, 158, 11, 0.05), transparent 65%)',
-          }}
-        />
-      </div>
-
       <Toaster position="bottom-center" richColors theme="dark" />
       <CommandPalette onOpenSettings={() => setIsSettingsOpen(true)} />
 

@@ -49,8 +49,10 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
   ).length;
   const liveScore = runId
     ? Math.max(10, 100 - Math.min(65, conflictCount * 15) - Math.min(30, ambiguityCount * 10))
-    : 94;
-  const exposureUsd = takeoffSummary?.totals?.estimated_exposure_usd ?? health?.estimated_exposure_usd ?? 42500;
+    : null;
+  const exposureUsd = runId
+    ? (takeoffSummary?.totals?.estimated_exposure_usd ?? health?.estimated_exposure_usd ?? null)
+    : null;
 
   const [scenariosOpen, setScenariosOpen] = useState(false);
   const [labsOpen, setLabsOpen] = useState(false);
@@ -90,19 +92,19 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
   ];
 
   const primaryModes: Array<{ id: WorkspaceViewMode; label: string; icon: React.ReactNode }> = [
-    { id: 'building3d', label: '3D Twin', icon: <Box className="w-3.5 h-3.5" /> },
-    { id: 'sandbox', label: 'Sandbox', icon: <FlaskConical className="w-3.5 h-3.5" /> },
-    { id: 'blueprint', label: '2D Studio', icon: <Eye className="w-3.5 h-3.5" /> },
-    { id: 'findings', label: 'Findings', icon: <FileWarning className="w-3.5 h-3.5" /> },
     { id: 'projects', label: 'Projects', icon: <FolderKanban className="w-3.5 h-3.5" /> },
+    { id: 'blueprint', label: 'Review', icon: <Eye className="w-3.5 h-3.5" /> },
+    { id: 'findings', label: 'Decisions', icon: <FileWarning className="w-3.5 h-3.5" /> },
+    { id: 'sandbox', label: 'Sandbox', icon: <FlaskConical className="w-3.5 h-3.5" /> },
   ];
 
   const labModes: Array<{ id: WorkspaceViewMode; label: string; icon: React.ReactNode; desc: string }> = [
-    { id: 'graph', label: 'Knowledge Graph', icon: <Network className="w-3.5 h-3.5 text-cyan-400" />, desc: 'Semantic BIM & entity relationship graph' },
-    { id: 'takeoff', label: 'Takeoff, CO2e & What-If', icon: <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />, desc: 'Embodied carbon & material substitution' },
-    { id: 'forensics', label: 'DIQA Forensics Lab', icon: <Microscope className="w-3.5 h-3.5 text-purple-400" />, desc: 'Document image quality & OCR telemetry' },
-    { id: 'sql', label: 'DuckDB SQL & Ledger', icon: <Database className="w-3.5 h-3.5 text-amber-400" />, desc: 'Cryptographic SHA-256 audit queries' },
-    { id: 'docs', label: 'Document Viewer', icon: <FileText className="w-3.5 h-3.5 text-sky-400" />, desc: 'Multi-sheet CAD & schedule reader' },
+    { id: 'building3d', label: '3D Coordination Twin', icon: <Box className="w-3.5 h-3.5 text-blue-400" />, desc: '3D geometry, materials, Rev A/B & What-If' },
+    { id: 'graph', label: 'Knowledge Graph', icon: <Network className="w-3.5 h-3.5 text-blue-400" />, desc: 'Analytic: entity & document dependency graph' },
+    { id: 'takeoff', label: 'Takeoff & Carbon', icon: <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />, desc: 'Analytic: quantities, CO2e & cost exposure' },
+    { id: 'forensics', label: 'DIQA Forensics', icon: <Microscope className="w-3.5 h-3.5 text-amber-400" />, desc: 'Diagnostic: scan quality & OCR telemetry' },
+    { id: 'sql', label: 'DuckDB Ledger', icon: <Database className="w-3.5 h-3.5 text-slate-300" />, desc: 'Diagnostic: SHA-256 audit ledger queries' },
+    { id: 'docs', label: 'Document Viewer', icon: <FileText className="w-3.5 h-3.5 text-slate-300" />, desc: 'Multi-sheet PDF & schedule reader' },
   ];
 
   const isCurrentModeInLabs = labModes.some((l) => l.id === viewMode);
@@ -146,10 +148,10 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
               <button
                 key={item.id}
                 onClick={() => setViewMode(item.id)}
-                className={`flex items-center space-x-1.5 px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-mono transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`flex items-center space-x-1.5 px-2.5 xl:px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-gradient-to-r from-cyan-500/30 via-sky-500/25 to-blue-600/30 text-white font-bold border border-cyan-400/60 shadow-[0_2px_14px_rgba(0,210,238,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)]'
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.08] border border-transparent'
+                    ? 'bg-blue-500/20 text-blue-100 font-semibold border border-blue-500/50'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.06] border border-transparent'
                 }`}
               >
                 <span className={isActive ? 'text-cyan-300' : 'text-slate-400'}>{item.icon}</span>
@@ -158,18 +160,18 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
             );
           })}
 
-          {/* Labs Dropdown for advanced secondary tools */}
+          {/* Insights Dropdown for analytic & diagnostic tools */}
           <div className="relative" ref={labsRef}>
             <button
               onClick={() => setLabsOpen(!labsOpen)}
-              className={`flex items-center space-x-1 px-3 py-1.5 rounded-full text-xs font-mono transition-all duration-200 cursor-pointer ${
+              className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-xs transition-colors cursor-pointer ${
                 isCurrentModeInLabs
-                  ? 'bg-cyan-500/25 text-cyan-200 font-bold border border-cyan-400/50 shadow-sm'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.08] border border-transparent'
+                  ? 'bg-blue-500/20 text-blue-200 font-semibold border border-blue-500/45'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
               }`}
             >
-              <span>Labs</span>
-              <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${labsOpen ? 'rotate-180' : ''}`} />
+              <span>Insights</span>
+              <ChevronDown className={`w-3 h-3 transition-transform duration-150 ${labsOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {labsOpen && (
@@ -203,24 +205,26 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
       {/* 3. Right: Glass Integrity Capsule + Scenarios + AI Key Settings */}
       <div className="flex items-center space-x-2 shrink-0">
         {/* Compact Health Capsule */}
-        <div className="liquid-glass-subtle rounded-xl px-2.5 py-1.5 flex items-center space-x-2 text-[11px] font-mono tabular-nums shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] border border-white/[0.1] whitespace-nowrap">
+        <div className="liquid-glass-subtle rounded-lg px-2.5 py-1.5 flex items-center space-x-2 text-[11px] font-mono tabular-nums whitespace-nowrap">
           <div className="flex items-center space-x-1">
             <ShieldCheck
               className={`w-3.5 h-3.5 transition-colors ${
-                liveScore >= 90 ? 'text-emerald-400' : 'text-rose-400'
+                liveScore === null ? 'text-slate-500' : liveScore >= 90 ? 'text-emerald-400' : 'text-rose-400'
               }`}
             />
-            <span className="font-bold text-white tracking-tight">{liveScore}%</span>
+            <span className="font-semibold text-white tracking-tight">
+              {liveScore === null ? '—' : `${liveScore}%`}
+            </span>
           </div>
           <span className="text-white/15">|</span>
-          <span className={`flex items-center space-x-1 whitespace-nowrap ${conflictCount > 0 ? 'text-rose-300 font-bold' : 'text-slate-400'}`}>
-            {conflictCount > 0 && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 inline-block animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.8)]" />}
-            <span>{conflictCount} Mismatches</span>
+          <span className={`flex items-center space-x-1 whitespace-nowrap ${runId && conflictCount > 0 ? 'text-rose-300 font-semibold' : 'text-slate-400'}`}>
+            {runId && conflictCount > 0 && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 inline-block" />}
+            <span>{runId ? `${conflictCount} Issues` : 'No Run'}</span>
           </span>
           <span className="text-white/15 hidden xl:inline">|</span>
-          <span className="text-emerald-300 font-bold hidden xl:flex items-center space-x-0.5 whitespace-nowrap">
+          <span className="text-emerald-300 font-semibold hidden xl:flex items-center space-x-0.5 whitespace-nowrap">
             <DollarSign className="w-3 h-3 text-emerald-400" />
-            <span>{Math.round(exposureUsd).toLocaleString()}</span>
+            <span>{exposureUsd === null ? '—' : Math.round(exposureUsd).toLocaleString()}</span>
           </span>
         </div>
 

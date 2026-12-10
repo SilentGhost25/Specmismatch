@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-table';
 import {
   Wrench, FileText, Search, Layers, CheckCircle2, RotateCcw,
-  Sparkles, X, ArrowUpDown, AlertTriangle, ShieldCheck,
+  Sparkles, X, ArrowUpDown, AlertTriangle, ShieldCheck, FlaskConical,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Finding } from '../../types/blueprint';
@@ -517,12 +517,25 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onOpenDetail, on
         </div>
       )}
 
-      {/* Persistent Footer CTA */}
-      <div className="p-3 border-t border-white/[0.08] liquid-glass-subtle">
+      {/* Persistent Footer CTAs */}
+      <div className="p-3 border-t border-white/[0.08] liquid-glass-subtle space-y-2">
+        <button
+          onClick={() => {
+            if (selectedFinding?.subject) {
+              useAuditStore.getState().selectComponent(selectedFinding.subject.split(':')[0]);
+            }
+            setViewMode('sandbox');
+          }}
+          disabled={!runId || !selectedFinding}
+          className="w-full py-2 glass-btn rounded-lg font-mono font-semibold text-xs flex items-center justify-center space-x-2 text-blue-200 border-blue-500/35 disabled:opacity-40 cursor-pointer"
+        >
+          <FlaskConical className="w-3.5 h-3.5 text-blue-400" />
+          <span>Explore in Sandbox</span>
+        </button>
         <button
           onClick={onOpenRFI}
           disabled={!runId || findings.length === 0}
-          className="w-full py-2.5 glass-btn-primary rounded-xl font-mono font-bold text-xs flex items-center justify-center space-x-2 shadow-lg disabled:opacity-40 cursor-pointer"
+          className="w-full py-2.5 glass-btn-primary rounded-lg font-mono font-bold text-xs flex items-center justify-center space-x-2 disabled:opacity-40 cursor-pointer"
         >
           <FileText className="w-3.5 h-3.5" />
           <span>Draft Official AIA G716 RFI</span>

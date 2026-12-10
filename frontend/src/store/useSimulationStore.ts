@@ -60,7 +60,7 @@ interface SimulationState {
 }
 
 export const useSimulationStore = create<SimulationState>((set, get) => ({
-  viewMode: 'building3d',
+  viewMode: 'projects',
   splitMode: 'none',
   opticalDiffMode: 'none',
   blinkSpeedMs: 500,

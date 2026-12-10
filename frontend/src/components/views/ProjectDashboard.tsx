@@ -4,6 +4,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { projectApi } from '../../services/projectApi';
+import { useProjectStore } from '../../store/useProjectStore';
+import { useSimulationStore } from '../../store/useSimulationStore';
 import { ProjectRecord, ProjectSummary, RunRecord } from '../../types/project';
 import { ReportExportBar } from '../layout/ReportExportBar';
 
@@ -123,6 +125,16 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
         </div>
 
         <div className="flex items-center space-x-2.5">
+          <button
+            onClick={async () => {
+              await useProjectStore.getState().loadDemoBlueprint('dimension_conflict');
+              useSimulationStore.getState().setViewMode('blueprint');
+            }}
+            className="glass-btn-primary px-3.5 py-2 rounded-lg text-xs font-mono font-semibold flex items-center space-x-1.5 cursor-pointer"
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>Try Sample Package</span>
+          </button>
           <ReportExportBar projectId={activeProjectId} runId={activeRunId} />
           <button
             onClick={() => void loadProjects()}

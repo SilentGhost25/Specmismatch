@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import {
   AlertTriangle, Wrench, Layers, Columns, Eye, Microscope,
   Network, BarChart3, Database, FileCode, CheckCircle2, Info, X, Sparkles,
-  FolderKanban, FileWarning, FileText, Box, PanelLeft, PanelRight,
+  FolderKanban, FileWarning, FileText, Box, PanelLeft, PanelRight, ArrowLeft,
 } from 'lucide-react';
 import { useCanvasStore } from '../../store/useCanvasStore';
 import { useProjectStore } from '../../store/useProjectStore';
@@ -264,6 +264,26 @@ export const BlueprintCanvas: React.FC = () => {
       )}
 
       {/* Mode Switch Router */}
+      {['building3d', 'docs', 'graph', 'takeoff', 'forensics', 'sql'].includes(viewMode) && (
+        <div className="h-10 bg-[#0f1623] border-b border-white/[0.1] px-4 flex items-center justify-between shrink-0 text-xs font-mono">
+          <div className="flex items-center space-x-3">
+            <button
+              onClick={() => setViewMode('blueprint')}
+              className="glass-btn px-2.5 py-1 rounded-md text-xs text-blue-200 flex items-center space-x-1.5 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-blue-400" />
+              <span>Back to Review</span>
+            </button>
+            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/[0.1] uppercase font-semibold">
+              {viewMode === 'building3d' ? '3D Coordination Twin' : 'Analytic / Diagnostic Insight'}
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-400">
+            {runId ? `Active Run: ${runId}` : 'No active project run (Sample / Standby)'}
+          </span>
+        </div>
+      )}
+
       {viewMode === 'building3d' && (
         <BuildingTwin3DView
           projectId={effectiveProjectId}
@@ -275,6 +295,7 @@ export const BlueprintCanvas: React.FC = () => {
         <LifecycleSandboxView
           projectId={effectiveProjectId}
           runId={effectiveRunId}
+          initialPreset={runId ? 'active_run' : 'commercial_3storey'}
         />
       )}
       {viewMode === 'projects' && (

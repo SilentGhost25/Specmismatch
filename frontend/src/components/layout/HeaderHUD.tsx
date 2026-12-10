@@ -95,12 +95,12 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
     { id: 'projects', label: 'Projects', icon: <FolderKanban className="w-3.5 h-3.5" /> },
     { id: 'blueprint', label: 'Review', icon: <Eye className="w-3.5 h-3.5" /> },
     { id: 'findings', label: 'Decisions', icon: <FileWarning className="w-3.5 h-3.5" /> },
+    { id: 'building3d', label: '3D Twin', icon: <Box className="w-3.5 h-3.5" /> },
     { id: 'sandbox', label: 'Sandbox', icon: <FlaskConical className="w-3.5 h-3.5" /> },
+    { id: 'graph', label: 'Graph', icon: <Network className="w-3.5 h-3.5" /> },
   ];
 
   const labModes: Array<{ id: WorkspaceViewMode; label: string; icon: React.ReactNode; desc: string }> = [
-    { id: 'building3d', label: '3D Coordination Twin', icon: <Box className="w-3.5 h-3.5 text-blue-400" />, desc: '3D geometry, materials, Rev A/B & What-If' },
-    { id: 'graph', label: 'Knowledge Graph', icon: <Network className="w-3.5 h-3.5 text-blue-400" />, desc: 'Analytic: entity & document dependency graph' },
     { id: 'takeoff', label: 'Takeoff & Carbon', icon: <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />, desc: 'Analytic: quantities, CO2e & cost exposure' },
     { id: 'forensics', label: 'DIQA Forensics', icon: <Microscope className="w-3.5 h-3.5 text-amber-400" />, desc: 'Diagnostic: scan quality & OCR telemetry' },
     { id: 'sql', label: 'DuckDB Ledger', icon: <Database className="w-3.5 h-3.5 text-slate-300" />, desc: 'Diagnostic: SHA-256 audit ledger queries' },
@@ -139,9 +139,9 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
         </div>
       </div>
 
-      {/* 2. Center: Apple-Style Liquid Glass Segmented Navigation */}
-      <div className="flex items-center min-w-0 overflow-x-auto no-scrollbar">
-        <nav className="glass-segmented flex items-center space-x-1 p-1 whitespace-nowrap">
+      {/* 2. Center: Engineering Review Desk Navigation */}
+      <div className="flex items-center shrink-0">
+        <nav className="glass-segmented flex items-center space-x-0.5 p-1 whitespace-nowrap">
           {primaryModes.map((item) => {
             const isActive = viewMode === item.id;
             return (

@@ -65,12 +65,8 @@ def _get_finding(run_dir: Path, finding_id: str) -> dict:
 
 def _require_project_and_run(project_id: str, run_id: str) -> Path:
     try:
-        PS.get_project(DATA_DIR, project_id)
-    except KeyError:
-        raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
-    try:
-        return PS.run_path(DATA_DIR, project_id, run_id)
-    except FileNotFoundError:
+        return PS.resolve_run_dir(DATA_DIR, project_id, run_id)
+    except (FileNotFoundError, ValueError):
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found in project '{project_id}'")
 
 

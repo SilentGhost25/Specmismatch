@@ -196,4 +196,37 @@ export const projectApi = {
     if (!res.ok) throw new Error('Failed to import openBIM IFC model');
     return res.json();
   },
+
+  async runLifecycleSandbox(
+    projectId: string,
+    runId: string,
+    payload: {
+      preset: 'commercial_3storey' | 'duplex_ifc' | 'active_run';
+      faults?: Array<{
+        fault_id: string;
+        stage: 2 | 3 | 4 | 5;
+        component_id: string;
+        fault_type: 'dimension_conflict' | 'material_downgrade' | 'omitted_from_schedule' | 'unclouded_revision' | 'site_tolerance_drift';
+        title?: string;
+        description?: string;
+        proposed_material?: string;
+        proposed_depth_mm?: number;
+        rework_exposure_usd?: number;
+        carbon_delta_kg?: number;
+        resolved?: boolean;
+      }>;
+      resolve_all?: boolean;
+    }
+  ): Promise<any> {
+    const res = await fetch(
+      `${API_BASE}/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/3d/lifecycle-sandbox`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!res.ok) throw new Error('Failed to run lifecycle sandbox simulation');
+    return res.json();
+  },
 };

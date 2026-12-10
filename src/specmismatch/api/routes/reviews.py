@@ -50,8 +50,8 @@ class ReviewRequest(BaseModel):
 def get_review_history(project_id: str, run_id: str, finding_id: str) -> dict:
     """Get the full review history for a finding."""
     try:
-        rdir = PS.run_path(DATA_DIR, project_id, run_id)
-    except FileNotFoundError:
+        rdir = PS.resolve_run_dir(DATA_DIR, project_id, run_id)
+    except (FileNotFoundError, ValueError):
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
 
     hist = R.get_review_history(rdir, finding_id, project_id, run_id)
@@ -72,8 +72,8 @@ def add_review(project_id: str, run_id: str, finding_id: str,
         resolved           → confirmed | dismissed (re-open REQUIRES a note)
     """
     try:
-        rdir = PS.run_path(DATA_DIR, project_id, run_id)
-    except FileNotFoundError:
+        rdir = PS.resolve_run_dir(DATA_DIR, project_id, run_id)
+    except (FileNotFoundError, ValueError):
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
 
     if not req.reviewer.strip():
@@ -99,8 +99,8 @@ def add_review(project_id: str, run_id: str, finding_id: str,
 def review_summary(project_id: str, run_id: str, finding_id: str) -> dict:
     """Get a concise review summary (current state + latest reviewer)."""
     try:
-        rdir = PS.run_path(DATA_DIR, project_id, run_id)
-    except FileNotFoundError:
+        rdir = PS.resolve_run_dir(DATA_DIR, project_id, run_id)
+    except (FileNotFoundError, ValueError):
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
 
     hist = R.get_review_history(rdir, finding_id, project_id, run_id)

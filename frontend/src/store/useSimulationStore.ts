@@ -6,6 +6,7 @@ import { useAuditStore } from './useAuditStore';
 export type WorkspaceViewMode =
   | 'blueprint'
   | 'building3d'
+  | 'sandbox'
   | 'projects'
   | 'findings'
   | 'docs'

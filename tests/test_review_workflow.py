@@ -100,3 +100,32 @@ def test_review_history_direct(tmp_path):
     hist = R.get_review_history(rdir, "f-99", rec.project_id, run_id)
     assert hist.current_state == R.ReviewState.DISMISSED
     assert len(hist.decisions) == 1
+
+
+def test_demo_pool_run_findings_and_rfi_resolution(tmp_path, monkeypatch):
+    """Verify synthesized demo project IDs resolve runs stored in DATA_DIR/runs/{run_id}."""
+    monkeypatch.setattr(projects_route, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(reviews_route, "DATA_DIR", tmp_path)
+    from specmismatch.api.routes import rfi as rfi_route
+    monkeypatch.setattr(rfi_route, "DATA_DIR", tmp_path)
+
+    demo_run_id = "2041f2445b71"
+    rdir = tmp_path / "runs" / demo_run_id
+    rdir.mkdir(parents=True)
+    _seed_finding(rdir, "PRJ-2041F244", "f-demo-01")
+
+    from specmismatch.api.app import app
+    client = TestClient(app)
+    resp = client.get(f"/api/projects/PRJ-2041F244/runs/{demo_run_id}/findings")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data) == 1
+    assert data[0]["finding_id"] == "f-demo-01"
+
+    # Also verify RFI drafting works on the standalone demo run
+    rfi_resp = client.post(
+        f"/api/projects/PRJ-2041F244/runs/{demo_run_id}/findings/f-demo-01/rfi",
+        json={"subject": "Depth Conflict", "description": "Check B01", "priority": "high", "raised_by": "eng"},
+    )
+    assert rfi_resp.status_code == 201
+    assert "rfi_id" in rfi_resp.json()

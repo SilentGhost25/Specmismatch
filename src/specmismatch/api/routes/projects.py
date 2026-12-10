@@ -78,7 +78,7 @@ def get_project(project_id: str) -> dict:
     """Get project details."""
     try:
         return PS.get_project(DATA_DIR, project_id).model_dump()
-    except KeyError:
+    except (KeyError, ValueError):
         raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
 
 
@@ -98,7 +98,7 @@ def project_summary(project_id: str) -> dict:
     """Aggregated project dashboard data: finding counts, consistency score, document list."""
     try:
         return PS.project_summary(DATA_DIR, project_id)
-    except KeyError:
+    except (KeyError, ValueError):
         raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
 
 
@@ -121,7 +121,7 @@ def list_runs(project_id: str) -> list[dict]:
     """List all runs for a project."""
     try:
         rec = PS.get_project(DATA_DIR, project_id)
-    except KeyError:
+    except (KeyError, ValueError):
         raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
 
     runs = []
@@ -235,7 +235,7 @@ def list_documents(project_id: str) -> list[dict]:
     """List all documents across all runs of a project, with version history."""
     try:
         rec = PS.get_project(DATA_DIR, project_id)
-    except KeyError:
+    except (KeyError, ValueError):
         raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
 
     # Collect all doc versions across runs, grouped by doc_id
@@ -261,15 +261,16 @@ def get_findings(project_id: str, run_id: str,
                  state: Optional[str] = None) -> list[dict]:
     """Get findings for a run, enriched with their current review state."""
     try:
-        rdir = PS.run_path(DATA_DIR, project_id, run_id)
-    except FileNotFoundError:
+        rdir = PS.resolve_run_dir(DATA_DIR, project_id, run_id)
+    except (FileNotFoundError, ValueError):
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
 
     findings_file = rdir / "findings.json"
     if not findings_file.exists():
         return []
 
-    findings = json.loads(findings_file.read_text())
+    raw_findings = json.loads(findings_file.read_text(encoding="utf-8"))
+    findings = raw_findings if isinstance(raw_findings, list) else raw_findings.get("findings", [])
     enriched = R.enrich_findings_with_review(findings, rdir, project_id, run_id)
 
     # Optional filter by review state
@@ -286,15 +287,16 @@ def export_findings_csv(project_id: str, run_id: str):
     import csv, io
 
     try:
-        rdir = PS.run_path(DATA_DIR, project_id, run_id)
-    except FileNotFoundError:
+        rdir = PS.resolve_run_dir(DATA_DIR, project_id, run_id)
+    except (FileNotFoundError, ValueError):
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
 
     findings_file = rdir / "findings.json"
     if not findings_file.exists():
         findings = []
     else:
-        findings = json.loads(findings_file.read_text())
+        raw_findings = json.loads(findings_file.read_text(encoding="utf-8"))
+        findings = raw_findings if isinstance(raw_findings, list) else raw_findings.get("findings", [])
 
     enriched = R.enrich_findings_with_review(findings, rdir, project_id, run_id)
 
@@ -332,7 +334,7 @@ def export_project_json(project_id: str) -> dict:
     """Export all project data as structured JSON (findings, documents, runs, review states)."""
     try:
         rec = PS.get_project(DATA_DIR, project_id)
-    except KeyError:
+    except (KeyError, ValueError):
         raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
 
     runs_data = []

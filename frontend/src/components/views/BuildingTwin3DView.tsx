@@ -105,9 +105,12 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
       .then((data: BuildingModel3D) => {
         setModel(data);
         if (data.components.length > 0) {
-          const defective = data.components.find((c) => c.has_defect) || data.components[0];
-          setSelectedComp(defective);
-          if (defective.height) setProposedDepthMm(Math.round(defective.height * 1000));
+          const preferred =
+            data.components.find((c) => c.has_defect) ||
+            data.components.find((c) => c.type === 'beam') ||
+            data.components[0];
+          setSelectedComp(preferred);
+          if (preferred.height) setProposedDepthMm(Math.round(preferred.height * 1000));
         }
       })
       .catch((err) => {
@@ -1043,8 +1046,18 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
               </div>
 
               {/* Action Parameters */}
-              {whatIfAction === 'modify_dimensions' && (
-                <div className="liquid-glass-subtle p-3 rounded-xl space-y-2 font-mono text-xs">
+              {whatIfAction === 'modify_dimensions' && (() => {
+                const depthBounds =
+                  selectedComp.type === 'slab'
+                    ? { min: 120, max: 450, minLabel: '120 mm (Thin Slab)', maxLabel: '450 mm (Transfer Slab)' }
+                    : selectedComp.type === 'column'
+                    ? { min: 300, max: 900, minLabel: '300 mm (Slender)', maxLabel: '900 mm (Heavy Pier)' }
+                    : selectedComp.type === 'wall'
+                    ? { min: 150, max: 500, minLabel: '150 mm (Partition)', maxLabel: '500 mm (Shear Core)' }
+                    : { min: 250, max: 800, minLabel: '250 mm (Shallow)', maxLabel: '800 mm (Deep Girder)' };
+                const clampedDepth = Math.min(depthBounds.max, Math.max(depthBounds.min, proposedDepthMm));
+                return (
+                <div className="liquid-glass-subtle p-3 rounded-xl space-y-2 font-mono text-xs tabular-nums">
                   <div className="flex justify-between items-center text-slate-300">
                     <span>Specified Depth:</span>
                     <span className="font-bold">{Math.round(selectedComp.height * 1000)} mm</span>
@@ -1052,24 +1065,25 @@ export const BuildingTwin3DView: React.FC<BuildingTwin3DViewProps> = ({
                   <div className="space-y-1">
                     <div className="flex justify-between text-slate-400 text-[11px]">
                       <span>Proposed Depth:</span>
-                      <span className="text-amber-300 font-bold">{proposedDepthMm} mm</span>
+                      <span className="text-amber-300 font-bold">{clampedDepth} mm</span>
                     </div>
                     <input
                       type="range"
-                      min="300"
-                      max="700"
+                      min={depthBounds.min}
+                      max={depthBounds.max}
                       step="25"
-                      value={proposedDepthMm}
+                      value={clampedDepth}
                       onChange={(e) => setProposedDepthMm(parseInt(e.target.value))}
                       className="w-full accent-amber-400 cursor-pointer"
                     />
                     <div className="flex justify-between text-[9px] text-slate-500">
-                      <span>300 mm (Extreme Shallow)</span>
-                      <span>700 mm (Deep Girder)</span>
+                      <span>{depthBounds.minLabel}</span>
+                      <span>{depthBounds.maxLabel}</span>
                     </div>
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               {whatIfAction === 'substitute_material' && (
                 <div className="liquid-glass-subtle p-3 rounded-xl space-y-2 font-mono text-xs">

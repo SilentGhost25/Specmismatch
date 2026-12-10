@@ -23,6 +23,7 @@ import { ProjectDashboard } from '../views/ProjectDashboard';
 import { FindingsWorkspace } from '../views/FindingsWorkspace';
 import { DocumentViewer } from '../views/DocumentViewer';
 import { BuildingTwin3DView } from '../views/BuildingTwin3DView';
+import { LifecycleSandboxView } from '../views/LifecycleSandboxView';
 import { apiClient } from '../../services/apiClient';
 import { RegionDecision, TakeoffComponent } from '../../types/api';
 
@@ -80,8 +81,9 @@ export const BlueprintCanvas: React.FC = () => {
   const [inspectedDecision, setInspectedDecision] = useState<RegionDecision | null>(null);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [activeProjectRunId, setActiveProjectRunId] = useState<string | null>(null);
-  const effectiveProjectId = activeProjectId || (runId ? `PRJ-${runId.slice(0, 8).toUpperCase()}` : 'demo-project');
+  const effectiveProjectId = activeProjectId || (runId ? `prj-${runId.slice(0, 8).toLowerCase()}` : 'demo-project');
   const effectiveRunId = activeProjectRunId || runId || 'demo-run';
+  const realFindingsRunId = activeProjectRunId || runId || null;
 
   useEffect(() => {
     if (opticalDiffMode !== 'blink') return;
@@ -269,10 +271,16 @@ export const BlueprintCanvas: React.FC = () => {
           onOpenFindings={() => setViewMode('findings')}
         />
       )}
+      {viewMode === 'sandbox' && (
+        <LifecycleSandboxView
+          projectId={effectiveProjectId}
+          runId={effectiveRunId}
+        />
+      )}
       {viewMode === 'projects' && (
         <ProjectDashboard
-          activeProjectId={effectiveProjectId}
-          activeRunId={effectiveRunId}
+          activeProjectId={activeProjectId}
+          activeRunId={realFindingsRunId}
           onSelectProjectRun={(pid, rid) => {
             setActiveProjectId(pid);
             setActiveProjectRunId(rid);
@@ -281,7 +289,7 @@ export const BlueprintCanvas: React.FC = () => {
         />
       )}
       {viewMode === 'findings' && (
-        <FindingsWorkspace projectId={effectiveProjectId} runId={effectiveRunId} />
+        <FindingsWorkspace projectId={effectiveProjectId} runId={realFindingsRunId} />
       )}
       {viewMode === 'docs' && <DocumentViewer />}
       {viewMode === 'graph' && <KnowledgeGraphView />}
@@ -488,8 +496,32 @@ export const BlueprintCanvas: React.FC = () => {
                   />
                 </div>
               ) : (
-                <div className="flex items-center justify-center h-full text-slate-500 text-sm font-mono">
-                  Ingest or generate a package to launch interactive inspection
+                <div className="flex items-center justify-center h-full p-6">
+                  <div className="liquid-glass-elevated border border-white/[0.12] rounded-2xl p-8 max-w-md text-center space-y-4 shadow-2xl">
+                    <div className="w-12 h-12 mx-auto rounded-2xl bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center text-cyan-300">
+                      <FileText className="w-6 h-6" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold text-white font-display">2D Blueprint Studio Ready</h3>
+                      <p className="text-xs text-slate-400 font-mono leading-relaxed">
+                        Upload `.pdf` or `.dxf` drawings in the left Package Sheets panel, or launch the Guided Demo package.
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-center gap-2.5 pt-1 font-mono text-xs">
+                      <button
+                        onClick={() => void useProjectStore.getState().loadDemoBlueprint('dimension_conflict')}
+                        className="glass-btn-primary px-4 py-2 rounded-xl font-bold cursor-pointer"
+                      >
+                        Run Guided Demo
+                      </button>
+                      <button
+                        onClick={() => setViewMode('building3d')}
+                        className="glass-btn px-4 py-2 rounded-xl text-cyan-200 cursor-pointer"
+                      >
+                        Open 3D Twin
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

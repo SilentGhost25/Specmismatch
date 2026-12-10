@@ -59,10 +59,10 @@ export const TelemetryDock: React.FC = () => {
         )}
       </div>
 
-      <div className="flex items-center space-x-2 shrink-0">
-        <Shield className="w-3.5 h-3.5 text-cyan-400" />
-        <span className="text-[10px] text-slate-400 tracking-wider font-semibold">
-          TECHNICAL AI AUDIT · VERIFY WITH LICENSED SE
+      <div className="flex items-center space-x-1.5 shrink-0 pl-3 whitespace-nowrap">
+        <Shield className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+        <span className="text-[10px] text-slate-400 tracking-wider font-semibold whitespace-nowrap">
+          TECHNICAL AI AUDIT · VERIFY WITH SEOR
         </span>
       </div>
     </footer>

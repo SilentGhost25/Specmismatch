@@ -79,7 +79,7 @@ export const App: React.FC = () => {
         />
       </div>
 
-      <Toaster position="bottom-right" richColors theme="dark" />
+      <Toaster position="bottom-center" richColors theme="dark" />
       <CommandPalette onOpenSettings={() => setIsSettingsOpen(true)} />
 
       {/* Top Header HUD with Liquid Glass Segmented Mode Switch */}

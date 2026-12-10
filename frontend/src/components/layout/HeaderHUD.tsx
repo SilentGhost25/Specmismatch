@@ -3,7 +3,7 @@ import {
   ShieldCheck, Settings, ChevronDown, Trophy, Sparkles,
   BarChart3, AlertTriangle, DollarSign, FolderOpen, Lock, Zap,
   Box, Eye, FileWarning, FolderKanban, Network, Microscope, Database, FileText,
-  Sliders, MoreHorizontal
+  Sliders, MoreHorizontal, FlaskConical
 } from 'lucide-react';
 import { useProjectStore } from '../../store/useProjectStore';
 import { useProviderStore } from '../../store/useProviderStore';
@@ -90,9 +90,10 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
   ];
 
   const primaryModes: Array<{ id: WorkspaceViewMode; label: string; icon: React.ReactNode }> = [
-    { id: 'building3d', label: '3D Building Twin', icon: <Box className="w-3.5 h-3.5" /> },
-    { id: 'blueprint', label: 'Blueprint Studio', icon: <Eye className="w-3.5 h-3.5" /> },
-    { id: 'findings', label: 'Findings Review', icon: <FileWarning className="w-3.5 h-3.5" /> },
+    { id: 'building3d', label: '3D Twin', icon: <Box className="w-3.5 h-3.5" /> },
+    { id: 'sandbox', label: 'Sandbox', icon: <FlaskConical className="w-3.5 h-3.5" /> },
+    { id: 'blueprint', label: '2D Studio', icon: <Eye className="w-3.5 h-3.5" /> },
+    { id: 'findings', label: 'Findings', icon: <FileWarning className="w-3.5 h-3.5" /> },
     { id: 'projects', label: 'Projects', icon: <FolderKanban className="w-3.5 h-3.5" /> },
   ];
 
@@ -107,45 +108,45 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
   const isCurrentModeInLabs = labModes.some((l) => l.id === viewMode);
 
   return (
-    <header className="h-14 liquid-glass border-b border-white/[0.12] px-4 flex items-center justify-between z-30 select-none shrink-0 relative shadow-2xl">
+    <header className="h-14 liquid-glass border-b border-white/[0.12] px-3 xl:px-4 flex items-center justify-between gap-2 z-30 select-none shrink-0 relative shadow-2xl">
       {/* 1. Left: Brand & Project Context */}
-      <div className="flex items-center space-x-3 min-w-0">
+      <div className="flex items-center space-x-2.5 shrink-0">
         <div className="relative group cursor-pointer">
           <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-cyan-400/30 via-sky-500/20 to-indigo-600/25 border border-cyan-400/50 flex items-center justify-center text-cyan-200 font-extrabold text-xs tracking-wider shrink-0 shadow-[0_2px_14px_rgba(0,210,238,0.3),inset_0_1px_1px_rgba(255,255,255,0.45)] transition-all duration-200 group-hover:scale-105 group-hover:border-cyan-300">
             <span className="font-display">SM</span>
           </div>
           <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(0,210,238,0.8)]" />
         </div>
-        <div className="min-w-0">
-          <div className="flex items-center space-x-2">
+        <div className="min-w-0 hidden sm:block">
+          <div className="flex items-center space-x-1.5 whitespace-nowrap">
             <span className="font-display font-bold text-sm tracking-wide text-white whitespace-nowrap">
               SpecMismatch
             </span>
-            <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-extrabold bg-cyan-400/15 text-cyan-300 border border-cyan-400/35 shadow-[0_0_8px_rgba(0,210,238,0.2)]">
+            <span className="text-[9px] px-1.5 py-0.5 rounded font-mono font-extrabold bg-cyan-400/15 text-cyan-300 border border-cyan-400/35 shadow-[0_0_8px_rgba(0,210,238,0.2)] shrink-0">
               PRO
             </span>
             {activeBenchmarkType && (
-              <span className="text-[9px] px-2 py-0.5 rounded-full font-mono font-bold uppercase border bg-amber-500/15 text-amber-300 border-amber-500/40">
+              <span className="hidden 2xl:inline-block text-[9px] px-2 py-0.5 rounded-full font-mono font-bold uppercase border bg-amber-500/15 text-amber-300 border-amber-500/40 shrink-0">
                 {activeBenchmarkType}
               </span>
             )}
           </div>
-          <p className="text-[10px] text-slate-400 font-mono truncate max-w-[220px]">
+          <p className="text-[10px] text-slate-400 font-mono truncate max-w-[160px] xl:max-w-[200px]">
             {activeBenchmarkName || health?.project_id || 'Building Intelligence Twin'}
           </p>
         </div>
       </div>
 
       {/* 2. Center: Apple-Style Liquid Glass Segmented Navigation */}
-      <div className="flex items-center">
-        <nav className="glass-segmented flex items-center space-x-1 p-1">
+      <div className="flex items-center min-w-0 overflow-x-auto no-scrollbar">
+        <nav className="glass-segmented flex items-center space-x-1 p-1 whitespace-nowrap">
           {primaryModes.map((item) => {
             const isActive = viewMode === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => setViewMode(item.id)}
-                className={`flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-200 cursor-pointer ${
+                className={`flex items-center space-x-1.5 px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-mono transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-gradient-to-r from-cyan-500/30 via-sky-500/25 to-blue-600/30 text-white font-bold border border-cyan-400/60 shadow-[0_2px_14px_rgba(0,210,238,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)]'
                     : 'text-slate-300 hover:text-white hover:bg-white/[0.08] border border-transparent'
@@ -200,10 +201,10 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
       </div>
 
       {/* 3. Right: Glass Integrity Capsule + Scenarios + AI Key Settings */}
-      <div className="flex items-center space-x-2.5">
+      <div className="flex items-center space-x-2 shrink-0">
         {/* Compact Health Capsule */}
-        <div className="liquid-glass-subtle rounded-xl px-3 py-1.5 flex items-center space-x-2.5 text-[11px] font-mono shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] border border-white/[0.1]">
-          <div className="flex items-center space-x-1.5">
+        <div className="liquid-glass-subtle rounded-xl px-2.5 py-1.5 flex items-center space-x-2 text-[11px] font-mono tabular-nums shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] border border-white/[0.1] whitespace-nowrap">
+          <div className="flex items-center space-x-1">
             <ShieldCheck
               className={`w-3.5 h-3.5 transition-colors ${
                 liveScore >= 90 ? 'text-emerald-400' : 'text-rose-400'
@@ -212,12 +213,12 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
             <span className="font-bold text-white tracking-tight">{liveScore}%</span>
           </div>
           <span className="text-white/15">|</span>
-          <span className={`flex items-center space-x-1.5 ${conflictCount > 0 ? 'text-rose-300 font-bold' : 'text-slate-400'}`}>
+          <span className={`flex items-center space-x-1 whitespace-nowrap ${conflictCount > 0 ? 'text-rose-300 font-bold' : 'text-slate-400'}`}>
             {conflictCount > 0 && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 inline-block animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.8)]" />}
             <span>{conflictCount} Mismatches</span>
           </span>
-          <span className="text-white/15">|</span>
-          <span className="text-emerald-300 font-bold flex items-center space-x-0.5">
+          <span className="text-white/15 hidden xl:inline">|</span>
+          <span className="text-emerald-300 font-bold hidden xl:flex items-center space-x-0.5 whitespace-nowrap">
             <DollarSign className="w-3 h-3 text-emerald-400" />
             <span>{Math.round(exposureUsd).toLocaleString()}</span>
           </span>
@@ -326,17 +327,17 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({ onOpenSettings }) => {
         {/* AI Key Provider Pill */}
         <button
           onClick={onOpenSettings}
-          className={`flex items-center space-x-1.5 px-3 py-1 rounded-xl border text-[11px] font-mono transition-all duration-180 shadow-sm ${
+          className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-mono transition-all duration-180 shadow-sm whitespace-nowrap shrink-0 cursor-pointer ${
             airGapped || provider === 'local'
               ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:border-emerald-400/60 shadow-emerald-950/30'
               : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200 hover:border-cyan-400/60 shadow-cyan-950/30'
           }`}
           title="Open AI Key Vault & Provider Settings"
         >
-          {airGapped || provider === 'local' ? <Lock className="w-3 h-3" /> : <Zap className="w-3 h-3 text-cyan-400" />}
+          {airGapped || provider === 'local' ? <Lock className="w-3 h-3 shrink-0" /> : <Zap className="w-3 h-3 text-cyan-400 shrink-0" />}
           <span className="uppercase font-bold">{airGapped ? 'AIR-GAPPED' : provider}</span>
-          <span className="text-white/20">·</span>
-          <span className="text-[10px] opacity-80">{latency !== null ? `${latency.toFixed(0)}ms` : 'READY'}</span>
+          <span className="text-white/20 hidden 2xl:inline">·</span>
+          <span className="text-[10px] opacity-80 hidden 2xl:inline">{latency !== null ? `${latency.toFixed(0)}ms` : 'READY'}</span>
         </button>
 
         {/* Settings Gear */}

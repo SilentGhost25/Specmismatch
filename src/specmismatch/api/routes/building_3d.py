@@ -31,6 +31,10 @@ from ...core.building_3d import (
     simulate_what_if_scenario,
 )
 from ...core.ifc_parser import ifc_to_building_model_3d, parse_ifc_file, parse_ifc_string
+from ...core.lifecycle_sandbox import (
+    SandboxFaultInjection,
+    run_lifecycle_simulation,
+)
 
 router = APIRouter(prefix="/api/projects", tags=["3d_building"])
 
@@ -53,6 +57,12 @@ class WhatIfRequest(BaseModel):
 class ImportIfcRequest(BaseModel):
     benchmark_id: str | None = Field(default="duplex_apartment", description="Pre-loaded openBIM benchmark dataset ID")
     ifc_content: str | None = Field(default=None, description="Raw IFC STEP ISO-10303-21 string content")
+
+
+class LifecycleSandboxRequest(BaseModel):
+    preset: Literal["commercial_3storey", "duplex_ifc", "active_run"] = "commercial_3storey"
+    faults: list[SandboxFaultInjection] | None = None
+    resolve_all: bool = False
 
 
 def _find_run_dir(project_id: str, run_id: str) -> Path | None:
@@ -349,3 +359,38 @@ def get_component_scenarios(
             },
         },
     }
+
+
+@router.post("/{project_id}/runs/{run_id}/3d/lifecycle-sandbox")
+def simulate_lifecycle_sandbox(
+    project_id: str,
+    run_id: str,
+    req: LifecycleSandboxRequest,
+) -> dict:
+    """Run an isolated 5-stage End-to-End Project Lifecycle Sandbox simulation.
+
+    Does not mutate persisted project facts or findings.
+    """
+    base_model = None
+    if req.preset == "duplex_ifc":
+        bench_path = DATA_DIR / "benchmarks" / "duplex_apartment.ifc"
+        if not bench_path.exists():
+            raise HTTPException(status_code=404, detail="Duplex Apartment IFC benchmark not found")
+        ifc_model = parse_ifc_file(bench_path)
+        base_model = ifc_to_building_model_3d(ifc_model, project_id=project_id, run_id=run_id)
+    elif req.preset == "active_run":
+        facts = _load_run_facts(project_id, run_id)
+        findings = _load_run_findings(project_id, run_id)
+        base_model = build_building_3d_from_facts(project_id=project_id, run_id=run_id, facts=facts, findings=findings)
+    else:
+        base_model = generate_multi_floor_building_3d(project_id=project_id, run_id=run_id)
+
+    result = run_lifecycle_simulation(
+        project_id=project_id,
+        run_id=run_id,
+        preset=req.preset,
+        base_model=base_model,
+        faults=req.faults,
+        resolve_all=req.resolve_all,
+    )
+    return result.model_dump()

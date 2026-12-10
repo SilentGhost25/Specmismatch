@@ -226,6 +226,23 @@ def run_path(data_dir: Path, project_id: str, run_id: str) -> Path:
     return d
 
 
+def resolve_run_dir(data_dir: Path, project_id: str, run_id: str) -> Path:
+    """Resolve run directory across named project runs and standalone/demo run pools."""
+    try:
+        d = _run_dir(data_dir, project_id, run_id)
+        if d.is_dir():
+            return d
+    except ValueError:
+        pass
+
+    _validate_project_id(run_id)
+    pool_dir = Path(data_dir) / "runs" / run_id
+    if pool_dir.is_dir():
+        return pool_dir
+
+    raise FileNotFoundError(f"Run directory not found for project '{project_id}', run '{run_id}'")
+
+
 def project_summary(data_dir: Path, project_id: str) -> dict:
     """Aggregate summary for the project dashboard."""
     from . import review as R

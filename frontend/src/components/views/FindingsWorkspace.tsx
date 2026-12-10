@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, HelpCircle, X, FileWarning, Filter } from 'lucide-react';
+import { Check, HelpCircle, X, FileWarning, Filter, Play, FlaskConical, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { projectApi } from '../../services/projectApi';
+import { useProjectStore } from '../../store/useProjectStore';
+import { useSimulationStore } from '../../store/useSimulationStore';
 import { ProjectFinding, ReviewState } from '../../types/project';
 import { ReportExportBar } from '../layout/ReportExportBar';
 
@@ -22,6 +24,7 @@ const STATE_BADGE: Record<string, string> = {
 export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId, runId }) => {
   const [findings, setFindings] = useState<ProjectFinding[]>([]);
   const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState('all');
   const [stateFilter, setStateFilter] = useState('all');
   const [selected, setSelected] = useState<ProjectFinding | null>(null);
@@ -30,14 +33,18 @@ export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId,
   const load = async () => {
     if (!projectId || !runId) {
       setFindings([]);
+      setApiError(null);
       return;
     }
     setLoading(true);
+    setApiError(null);
     try {
       const data = await projectApi.listFindings(projectId, runId);
       setFindings(data);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load findings');
+      const msg = err instanceof Error ? err.message : 'Failed to load findings';
+      setApiError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -150,14 +157,54 @@ export const FindingsWorkspace: React.FC<FindingsWorkspaceProps> = ({ projectId,
       </div>
 
       {/* Table */}
-      {loading ? (
+      {apiError ? (
+        <div className="bento-card border border-rose-500/40 bg-rose-950/20 p-6 rounded-2xl flex items-center justify-between gap-4 text-xs font-mono">
+          <div className="flex items-center space-x-3 text-rose-200">
+            <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
+            <div>
+              <div className="font-bold text-rose-300">Backend Findings Request Failed</div>
+              <div className="text-slate-300 mt-0.5">{apiError}</div>
+            </div>
+          </div>
+          <button
+            onClick={() => void load()}
+            className="glass-btn px-3 py-1.5 rounded-xl text-rose-200 border-rose-400/40 cursor-pointer shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      ) : loading ? (
         <div className="p-12 text-center text-xs font-mono text-cyan-300 flex items-center justify-center space-x-2">
           <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
           <span>Loading verified specification findings...</span>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bento-card border border-dashed border-white/10 p-14 text-center text-xs text-slate-400 font-mono">
-          No findings match the current filter.
+        <div className="bento-card border border-dashed border-white/15 p-10 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+            <FileWarning className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-white font-display">No Discrepancy Findings Loaded</h3>
+            <p className="text-xs text-slate-400 font-mono max-w-md mx-auto">
+              Run a Guided Demo package to inspect cross-sheet conflicts, or explore the 5-stage Lifecycle Sandbox.
+            </p>
+          </div>
+          <div className="flex items-center justify-center gap-3 pt-1 font-mono text-xs">
+            <button
+              onClick={() => void useProjectStore.getState().loadDemoBlueprint('dimension_conflict')}
+              className="glass-btn-primary px-4 py-2 rounded-xl font-bold flex items-center space-x-2 cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>Run Guided Demo Package</span>
+            </button>
+            <button
+              onClick={() => useSimulationStore.getState().setViewMode('sandbox')}
+              className="glass-btn px-4 py-2 rounded-xl text-purple-200 border-purple-400/30 flex items-center space-x-2 cursor-pointer"
+            >
+              <FlaskConical className="w-3.5 h-3.5 text-purple-300" />
+              <span>Open Lifecycle Sandbox</span>
+            </button>
+          </div>
         </div>
       ) : (
         <div className="liquid-glass rounded-2xl overflow-hidden shadow-2xl border border-white/[0.1]">
